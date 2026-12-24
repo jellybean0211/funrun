@@ -23,8 +23,9 @@ export class Hud {
     const chip = (id: ItemId) => `<div class="chip" data-chip="${id}">${item(id)}<div class="chipbar"><i></i></div></div>`;
     this.root = el(`<section class="hud" aria-label="Race display">
       <div class="edge e-star"></div><div class="edge e-boost"></div><div class="edge e-hit"></div>
-      <div class="h-tl"><div class="place" data-p="1">${ol('1', 'num')}${ol('st', 'ord')}</div><div class="h-stats"><div class="fishbox"><span class="fi">${icon('fish')}</span>${ol('0', 'fn')}<div class="scales">${'<i></i>'.repeat(MAX_COINS)}</div></div><div class="chips">${chip('bubble')}${chip('star')}${chip('storm')}</div></div></div>
-      <div class="h-top"><div class="bar"><div class="rail"><div class="fill"></div></div><span class="goal">${icon('flag')}</span><div class="pins"></div></div><div class="toasts"></div></div>
+      <div class="h-tl"><div class="place" data-p="1">${ol('1', 'num')}${ol('st', 'ord')}</div></div>
+      <div class="fishbox"><span class="fi">${icon('fish')}</span>${ol('0', 'fn')}<div class="scales">${'<i></i>'.repeat(MAX_COINS)}</div></div>
+      <div class="h-top"><div class="bar"><div class="rail"><div class="fill"></div></div><span class="goal">${icon('flag')}</span><div class="pins"></div></div><div class="chips">${chip('bubble')}${chip('star')}${chip('storm')}</div><div class="toasts"></div></div>
       <div class="h-tr"><div class="timer" role="timer">${'0:00.00'.split('').map(c => `<span class="${/\d/.test(c) ? 'd' : 'p'}">${c}</span>`).join('')}</div><button type="button" class="pausebtn" data-act="pause" aria-label="Pause">${icon('pause')}</button></div>
       <div class="warn" aria-hidden="true"><div class="warnin"><span class="wi">${item('yarn')}${item('mouse')}</span><span class="wx">${icon('warn')}</span></div></div>
       <div class="band"></div><div class="msg"></div>

@@ -91,7 +91,7 @@ void main(){
   // pulses
   if (uP.y > 0.002) { float g = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(g), uP.y * 0.35); c = mix(c, vec3(0.95, 0.16, 0.12) * (0.35 + 0.65 * g) + 0.12, uP.y * (0.06 + 0.42 * edge)); }
   if (uP.z > 0.002) { float b = smoothstep(0.62, 1.02, max(abs(v.x - 0.5), abs(v.y - 0.5)) * 2.0), a = atan(e.y, e.x) / 6.2832; vec3 h = hue(a * 2.0 - uT * 0.7); c = 1.0 - (1.0 - c) * (1.0 - h * b * min(1.0, uP.z * 4.0) * (0.42 + 0.25 * sin(uT * 14.0 + a * 40.0))); }
-  if (uP.w > 0.002) { float fl = smoothstep(0.72, 1.0, uP.w), dk = smoothstep(0.0, 0.6, uP.w); float g = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(0.25, 0.32, 0.62) * (0.25 + g), dk * 0.62); c = mix(c, vec3(1.0, 1.0, 0.98), fl * 0.85); }
+  if (uP.w > 0.002) { float fl = smoothstep(0.72, 1.0, uP.w), dk = smoothstep(0.0, 0.6, uP.w); float g = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(0.25, 0.32, 0.62) * (0.25 + g), dk * 0.34); c = mix(c, vec3(0.92, 0.94, 1.0), fl * 0.3); }
   float vg = smoothstep(0.16, 0.95, r2); c *= 1.0 - uL.w * vg;
   c += (hash(gl_FragCoord.xy * 0.71 + fract(uT)) + hash(gl_FragCoord.yx * 0.57 + fract(uT) + 0.37) - 1.0) / 255.0;
   gl_FragColor = vec4(c, 1.0);
@@ -130,7 +130,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     fpx.set(1 / w, 1 / h);
   };
   const s0 = renderer.getDrawingBufferSize(new THREE.Vector2()); setPx(s0.x, s0.y);
-  const rate = { boost: 2.2, hit: 2.6, star: 0.19, storm: 1.5 }, idx = { boost: 'x', hit: 'y', star: 'z', storm: 'w' } as const;
+  const rate = { boost: 2.2, hit: 2.6, star: 0.19, storm: 1.9 }, idx = { boost: 'x', hit: 'y', star: 'z', storm: 'w' } as const;
   let bloom = 0.5;
 
   return {

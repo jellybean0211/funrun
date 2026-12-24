@@ -11,7 +11,7 @@ export function createRenderer(canvas: HTMLCanvasElement, quality: Quality): THR
   return r;
 }
 /** The race camera: a long lens slightly above the track, looking a little ahead, so that depth reads but play stays 2D. */
-export const CAM = { fov: 30, dist: 19.5, height: 3.9, lead: 4.1, lookDown: 1.65, near: 1, far: 420 };
+export const CAM = { fov: 30, dist: 19.5, height: 3.9, lead: 3.7, lookDown: 1.65, near: 1, far: 420 };
 export function placeCamera(c: THREE.PerspectiveCamera, x: number, y: number): void {
   c.fov = CAM.fov; c.near = CAM.near; c.far = CAM.far;
   // narrow (portrait) screens pull back so that at least ~13 units of width stay visible

@@ -23,9 +23,9 @@ export class RaceCamera {
     const jump = x - this.lastX; this.lastX = x; if (Math.abs(jump) > 40) this.y = y;
     if (Math.abs(jump) > 3) { this.off = THREE.MathUtils.clamp(this.off - jump, -16, 16); if (Math.abs(jump) > 40) this.off = 0; } // teleport: glide over instead of cutting
     const dead = p.mode === 'dead';
-    this.off = damp(this.off, dead ? 0 : -(p.vx - 11) * 0.13, Math.abs(this.off) > 4 ? 5 : 3, dt);
-    const want = p.grounded || p.mode === 'dead' ? y + p.slope * 2 : THREE.MathUtils.clamp(this.y, y - 2.2, y + 0.4);
-    this.y = damp(this.y, want, p.grounded ? 5 : 9, dt);
+    this.off = damp(this.off, dead ? 0 : p.vx > 11 ? -(p.vx - 11) * 0.1 : (11 - p.vx) * 0.02, Math.abs(this.off) > 4 ? 5 : 3, dt);
+    const want = p.grounded || p.mode === 'dead' ? y + p.slope * 2 : THREE.MathUtils.clamp(this.y, y - 1.3, y + 0.3);
+    this.y = damp(this.y, want, p.grounded ? 6 : 10, dt);
     this.zoom = damp(this.zoom, 1 + Math.max(0, p.vx - 12) * 0.012, 3, dt);
     const c = this.cam; c.aspect = aspect;
     placeCamera(c, x + this.off, this.y);

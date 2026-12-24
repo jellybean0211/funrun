@@ -33,7 +33,7 @@ let paused = false, introT = 0, afterT = 0, slow = 0, skipAfter = false;
 let mode: 'race' | 'cup' = 'race', levelId = LEVELS[0].id, raceNo = 1, looks: CatLook[] = [], totals = [0, 0, 0, 0], loadToken = 0;
 
 // ── size and adaptive resolution ──
-let scale = 1, aspect = 1, W = 0, H = 0, sizeKey = '', slowFrames = 0, fastFrames = 0;
+let scale = 1, aspect = 1, W = 0, H = 0, sizeKey = '';
 const cap = () => ({ high: 2, medium: 1.5, low: 1.2 }[quality]);
 function resize(): void {
   W = innerWidth; H = innerHeight; aspect = W / Math.max(1, H);
@@ -42,12 +42,14 @@ function resize(): void {
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false); post.setSize(W, H, pr); sizeKey = key;
 }
 addEventListener('resize', () => resize()); addEventListener('orientationchange', () => setTimeout(resize, 200));
-/** Lowers the resolution when frames run long, and raises it again slowly. */
+/** Lowers the resolution while frames run long. If that does not help (a 30 fps power-saving cap, a slow CPU) it gives the sharpness back and stops. */
+let sum = 0, count = 0, before = 0, useless = 0;
 function adapt(ms: number): void {
-  if (Q.has('manual') || ms > 250) return;
-  if (ms > 21) { slowFrames++; fastFrames = 0; } else { slowFrames = Math.max(0, slowFrames - 0.5); fastFrames = ms < 17.6 ? fastFrames + 1 : 0; }
-  if (slowFrames > 40 && scale > 0.55) { scale = Math.max(0.55, scale * 0.87); slowFrames = 0; resize(); }
-  else if (fastFrames > 900 && scale < 1) { scale = Math.min(1, scale * 1.1); fastFrames = 0; resize(); }
+  if (Q.has('manual') || ms > 250 || useless >= 2) { sum = count = 0; return; }
+  sum += ms; if (++count < 50) return;
+  const avg = sum / count; sum = count = 0;
+  if (before) { useless = avg > before * 0.94 ? useless + 1 : 0; before = 0; if (useless >= 2) { scale = Math.max(scale, 0.85); resize(); return; } }
+  if (avg > 20.5 && scale > 0.55) { before = avg; scale = Math.max(0.55, scale * 0.85); resize(); }
 }
 
 // ── UI ──
@@ -65,7 +67,7 @@ const ui = createUi(document.getElementById('ui')!, {
   onSettings(s) {
     profile.settings = { ...s }; saveProfile(profile); audio.setVolumes(s.music, s.sfx); if (race) race.rig.shakeOn = s.shake;
     const q = s.quality === 'auto' ? autoQuality() : s.quality;
-    if (q !== quality) { quality = q; scale = 1; if (state === 'menu') { room?.leave(); room = null; makeRoom(); } }
+    if (q !== quality) { quality = q; scale = 1; useless = 0; if (state === 'menu') { room?.dispose(); room = null; makeRoom(); } } // a running race keeps its quality until the next one
   },
   onBuyHat(h) {
     const hat = HATS.find(x => x.id === h); if (!hat || profile.hats.includes(h)) return !!hat;
@@ -87,6 +89,7 @@ const nameOf = (c: CatId) => CATS.find(x => x.id === c)!.name;
 function makeRoom(): void { room = new Showroom(renderer, quality, profile.look); room.setScreen(ui.screen); resize(); }
 function toMenu(): void {
   loadToken++; race?.dispose(); race = null; state = 'menu'; controls.enabled = false; controls.clear(); audio.setStar(false); audio.setIntensity(0);
+  if (room && room.quality !== quality) { room.dispose(); room = null; }
   if (!room) makeRoom(); else room.enter();
   resize(); ui.setProfile(profile); ui.setLoading(1); ui.show('home'); audio.music('menu');
 }

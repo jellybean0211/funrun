@@ -6,7 +6,7 @@ import { createTrack } from '../world/index';
 import { createCat } from '../cats/index';
 import { createPost } from '../render/post';
 import { createWorld } from '../sim/index';
-import { at, merge, paint, rbox, toy } from '../render/kit';
+import { at, disposeTree, merge, paint, rbox, toy } from '../render/kit';
 import { poseOf } from './race';
 
 const LEVEL: Level = {
@@ -21,7 +21,7 @@ export class Showroom {
   post: Post; private t = 0; private focus = new THREE.Vector3(X, 0, 0); private spin = 0; private screen: ScreenId = 'title';
   private view = { x: 0, y: 0, d: 9 }; private look = new THREE.Vector3(); private drag = 0; private plinth: THREE.Object3D;
 
-  constructor(private renderer: THREE.WebGLRenderer, private quality: Quality, look: CatLook) {
+  constructor(private renderer: THREE.WebGLRenderer, readonly quality: Quality, look: CatLook) {
     this.world = createWorld(LEVEL, { seed: 1, racers: [0, 1, 2, 3].map(() => ({ isBot: true, botSkill: 0 })) });
     this.env = createEnv('meadow', { quality, renderer, length: 60, level: LEVEL });
     this.track = createTrack(LEVEL, quality);
@@ -41,6 +41,7 @@ export class Showroom {
   /** Re-creates the render targets that leave() dropped. */
   enter(): void { if (!this.post) { this.post = createPost(this.renderer, this.scene, this.cam, this.quality); this.post.setLook(this.env.look); } }
   leave(): void { this.post?.dispose(); this.post = undefined as unknown as Post; }
+  dispose(): void { this.leave(); this.cat.dispose(); this.track.dispose(); this.env.dispose(); disposeTree(this.plinth); this.scene.clear(); }
   setLook(l: CatLook): void { this.cat.setLook(l); }
   setScreen(s: ScreenId): void { this.screen = s; }
   rotate(dx: number): void { this.drag += dx; }
