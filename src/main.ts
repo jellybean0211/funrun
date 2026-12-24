@@ -26,7 +26,7 @@ function autoQuality(): Quality {
 }
 const asked = Q.get('q') as Quality | null;
 let quality: Quality = asked ?? (profile.settings.quality === 'auto' ? autoQuality() : profile.settings.quality);
-const renderer = createRenderer(canvas, quality);
+const renderer = createRenderer(canvas, quality); renderer.info.autoReset = false;
 
 let room: Showroom | null = null, race: Race | null = null, state: 'menu' | 'loading' | 'intro' | 'race' | 'after' | 'podium' = 'loading';
 let paused = false, introT = 0, afterT = 0, slow = 0, skipAfter = false;
@@ -161,6 +161,7 @@ function showResults(): void {
 let last = performance.now(), wasStar = false;
 const readInput = () => controls.read();
 function frame(dt: number): void {
+  renderer.info.reset();
   if (state === 'menu' && room) { room.update(dt, aspect); room.post.render(dt); audio.update(null, dt); return; }
   const r = race; if (!r) return;
   if (paused) return;

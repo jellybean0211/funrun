@@ -7,7 +7,7 @@ import { rng } from '../render/kit';
 import type { EnvView } from '../core/types';
 import { tier } from './props-lib';
 import { finishEnv, margin, scatter, setRim, skyEnvMap, sunRig, type EnvCtx, type Item } from './common';
-import { Geo, Glow, Strips, TILES, glowMaterial, layerArray, lodOf, sceneryMaterial, type Layer, type V3 } from './props-lib';
+import { Geo, Glow, Strips, TILES, glowMaterial, layerArray, lodOf, sceneryMaterial, frameY, type Layer, type V3 } from './props-lib';
 import { cloudTexture, paintedSky } from './props-sky';
 import { water } from './harbor-water';
 import * as P from './harbor-props';
@@ -129,11 +129,11 @@ function islands(g: Geo): void { for (const [x, s, h] of [[0, 34, 9], [46, 20, 6
 
 export function createHarbor(ctx: EnvCtx): EnvView {
   const Q = lodOf(ctx.quality), key = new THREE.Vector3(0.52, 0.72, 0.62), sx = 0.2, sy = 0.052;
-  const u = ctx.u, haze = '#f4c0ae'; u.hazeColor.value.set('#efb9ae'); u.hazeSun.value.set('#ffd2a4'); u.hazeSunDir.value.set(sx, sy, -1).normalize(); u.haze.value.set(24, 135, 0.94, 0.25); u.mistColor.value.set('#e9c3ae'); u.mist.value.set(-60, -50, 0, 0); u.blur.value.set(56, 170, 0.85, 0);
+  const u = ctx.u, haze = '#f4c0ae'; u.hazeColor.value.set('#f3b3ac'); u.hazeSun.value.set('#ffc9a6'); u.hazeSunDir.value.set(sx, sy, -1).normalize(); u.haze.value.set(25, 150, 0.92, 0.12); u.mistColor.value.set('#e9c3ae'); u.mist.value.set(-60, -50, 0, 0); u.blur.value.set(56, 170, 0.85, 0);
   setRim('#ffd09a', 0.55, 2.4);
-  paintedSky(ctx, { ramp: [[0, '#ffcfa8'], [0.03, '#ffba98'], [0.062, '#f0b0a4'], [0.1, '#9cc3c4'], [0.17, '#3f9fb4']], sun: { x: sx, y: sy, r: 0.034, color: '#ffe6b4', power: 3, glow: 0.42 },
+  paintedSky(ctx, { ramp: [[0, '#ffc6a6'], [0.03, '#ffb49a'], [0.062, '#f3aea8'], [0.1, '#9cc3c4'], [0.17, '#3f9fb4']], sun: { x: sx, y: sy, r: 0.034, color: '#ffe0ac', power: 3, glow: 0.3 },
     clouds: cloudTexture(2048, 256, 5, [0.5, 0.35], { banks: 17, size: [0.1, 0.3], base: [0.16, 0.62] }), lit: '#ffe0c4', shade: '#cf9aa8', edge: '#ffd08a', edgePower: 1.1, cover: 0.95, rise: 0.17 });
-  water(ctx, { y: WATER_Y, deep: '#0b7482', shallow: '#33b8ac', horizon: '#f9bd94', sky: '#6fb6bc', sun: { x: sx, color: '#ffc887' }, foam: '#eafff4' });
+  water(ctx, { y: WATER_Y, deep: '#08707f', shallow: '#2fbdb2', horizon: '#ffb99a', sky: '#6fb6bc', sun: { x: sx, color: '#ffc887' }, foam: '#eafff4' });
   const arr = layerArray(LAYERS, Q.tex); ctx.own(arr.tex); if (typeof document !== 'undefined' && document.fonts && !document.fonts.check('32px "Lilita One"')) document.fonts.load('32px "Lilita One"').then(() => arr.redraw(), () => {});
   const opt = { signFrom: 11, cut: 9, bump: ctx.low ? 0 : 0.03, env: 1 };
   const mat = ctx.own(sceneryMaterial(ctx, arr.tex, opt)), matFar = ctx.own(sceneryMaterial(ctx, arr.tex, { ...opt, bump: 0, haze: 0.8 })), glow = ctx.own(glowMaterial(ctx));
@@ -172,7 +172,7 @@ export function createHarbor(ctx: EnvCtx): EnvView {
 
   const sun = sunRig(ctx, { dir: key, color: '#ffe8cc', intensity: 2.85, sky: '#cfdcff', floor: '#a08a88', fill: 0.85 });
   const envMap = skyEnvMap(ctx, { top: '#7fc0d0', horizon: '#ffc9a0', floor: '#5a8a8a', sunDir: key, sunColor: '#ffe0b0', panels: [{ dir: [0.4, 0.15, -1], size: 2.4, color: '#ffb878', power: 1.6 }] });
-  return finishEnv(ctx, { sun, envMap, fog: new THREE.Fog(haze, 60, 420), look: { exposure: 1, bloom: 0.5, bloomThreshold: 1.05, saturation: 1.08, contrast: 1.05, vignette: 0.22, lift: '#05060c', gain: '#fffaf4' } });
+  return finishEnv(ctx, { sun, envMap, fog: new THREE.Fog(haze, 60, 420), look: { exposure: 1, bloom: 0.5, bloomThreshold: 1.05, saturation: 1.1, contrast: 1.08, vignette: 0.22, lift: '#05060c', gain: '#fffaf4' } });
 }
 
 function gulls(ctx: EnvCtx, mat: THREE.Material, seg: number): void {
@@ -194,5 +194,5 @@ function foreground(ctx: EnvCtx, S: Strips, mat: THREE.Material, Q: { seg: numbe
   const gs = [1, 2, 3].map(k => { const g = new Geo(Q.seg, Q.fine, 500 + k); for (let i = 0; i < 2; i++) { const x = 6 + i * 13 + g.r(-2, 2); g.cyl(x, -4, 0, 0.26, 0.23, 3.7, { ...c, L: T.planks, u: 0.8 }, 9); g.cyl(x, -0.32, 0, 0.27, 0.22, 0.12, { c: '#c99a6e' }, 9, 0.05); g.torus(x, -0.75, 0, 0.27, 0.06, { c: '#c9a878' }, 12, 5, Math.PI / 2); g.torus(x, -0.88, 0, 0.27, 0.06, { c: '#c9a878' }, 12, 5, Math.PI / 2 + 0.08); }
     g.rope([6, -0.8, 0.1], [19, -0.8, 0.1], 0.7, 0.05, { c: '#b8966a' }, 12, 5); if (k === 1) P.gull(g, 6 + 0.0, -0.95, 0.9, 0.9); if (k === 2) { P.buoy(g, 12, -1.9, 0.1, 1.05, '#d9503f', 0.2); } return g.build(); });
   S.add(gs, mat, 30, -60, ctx.length + 60, 6.4, { parent: grp, name: 'front' });
-  ctx.onUpdate((_d, _t, _f, cam) => { grp.position.set(0, cam.position.y - 0.345 * (cam.position.z - 6.4), 6.4); });
+  ctx.onUpdate((_d, _t, _f, cam) => { grp.position.set(0, frameY(cam, 6.4, 0.115) - 0.05, 6.4); });
 }

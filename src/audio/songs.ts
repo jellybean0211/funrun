@@ -6,8 +6,8 @@ import type { Song } from './theory';
 const menu: Song = {
   id: 'menu', bpm: 112, key: 'F', swing: [16, 0.57], echo: 0.75,
   tracks: {
-    drums: { inst: 'drums', g: -8.2, rev: 0.05 },
-    perc: { inst: 'drums', g: -21, pan: 0.35, rev: 0.1 },
+    drums: { inst: 'drums', g: -5.1, rev: 0.05 },
+    perc: { inst: 'drums', g: -16.7, pan: 0.35, rev: 0.1 },
     bass: { inst: 'slap', g: -9.3, hp: 35, pk: [[700, 2, 1]] },
     ep: { inst: 'ep', g: -21.6, pan: -0.15, hp: 160, cho: 0.3, rev: 0.12, duck: 0.15 },
     gtr: { inst: 'mute', g: -11.3, pan: 0.45, hp: 300, rev: 0.06 },
@@ -15,7 +15,7 @@ const menu: Song = {
     mar: { inst: 'marimba', g: -6.5, pan: 0.25, rev: 0.18, hp: 200 },
     horns: { inst: 'brass', g: -8.2, pan: -0.2, rev: 0.2, hp: 200, lp: 6500 },
     str: { inst: 'strings', g: -12.7, rev: 0.3, hp: 260, lp: 5000, duck: 0.2 },
-    bell: { inst: 'bell', g: -12, pan: 0.3, rev: 0.35, echo: 0.2, hp: 500 },
+    bell: { inst: 'bell', g: -11.9, pan: 0.3, rev: 0.35, echo: 0.2, hp: 500 },
   },
   sections: {
     I: {
@@ -86,8 +86,8 @@ const chart = 'Bb6 | G7 | C9 | F7 | Bb6 | Bb7 | Eb6 Edim7 | ';
 const meadow: Song = {
   id: 'meadow', bpm: 160, key: 'Bb', swing: [8, 0.61], echo: 0.5,
   tracks: {
-    drums: { inst: 'drums', g: -5.3, rev: 0.07 },
-    perc: { inst: 'drums', g: -4.6, pan: -0.4, rev: 0.08 },
+    drums: { inst: 'drums', g: -3.6, rev: 0.07 },
+    perc: { inst: 'drums', g: -5.3, pan: -0.4, rev: 0.08 },
     bass: { inst: 'upright', g: -8.7, hp: 38 },
     chop: { inst: 'chop', g: -9.6, pan: 0.4, hp: 320, rev: 0.08 },
     organ: { inst: 'organ', g: -12.7, pan: -0.35, hp: 260, rev: 0.12 },
@@ -95,7 +95,7 @@ const meadow: Song = {
     horns: { inst: 'brass', g: -6, pan: -0.15, rev: 0.2, hp: 170, lp: 8000 },
     bone: { inst: 'bone', g: -5.6, pan: 0.25, rev: 0.16, hp: 90 },
     clar: { inst: 'clar', g: -1.1, pan: -0.1, rev: 0.22, hp: 220 },
-    xylo: { inst: 'xylo', g: -6.5, pan: 0.2, rev: 0.16, hp: 300 },
+    xylo: { inst: 'xylo', g: -6.4, pan: 0.2, rev: 0.16, hp: 300 },
   },
   sections: {
     I: {
@@ -180,9 +180,9 @@ const meadow: Song = {
 const harbor: Song = {
   id: 'harbor', bpm: 150, key: 'Dm', echo: 0.5,
   tracks: {
-    drums: { inst: 'drums', g: -8.4, rev: 0.06 },
-    perc: { inst: 'drums', g: -6.3, pan: 0.35, rev: 0.12 },
-    perc2: { inst: 'drums', g: -8.4, pan: -0.4, rev: 0.1 },
+    drums: { inst: 'drums', g: -6.6, rev: 0.06 },
+    perc: { inst: 'drums', g: -1.7, pan: 0.35, rev: 0.12 },
+    perc2: { inst: 'drums', g: -9.7, pan: -0.4, rev: 0.1 },
     bass: { inst: 'upright', g: -7.5, hp: 38, pk: [[800, 3, 1]] },
     acc: { inst: 'accordion', g: -2.2, pan: -0.08, hp: 200, rev: 0.16 },
     box: { inst: 'accordion', g: -14.6, pan: 0.3, hp: 260, lp: 4200, rev: 0.12, duck: 0.2 },
@@ -275,11 +275,11 @@ const harbor: Song = {
 const neon: Song = {
   id: 'neon', bpm: 136, key: 'Ab', swing: [16, 0.54], echo: 0.75,
   tracks: {
-    drums: { inst: 'drums', g: -9.9, rev: 0.06 },
-    perc: { inst: 'drums', g: -22.8, pan: 0.4, rev: 0.12 },
+    drums: { inst: 'drums', g: -8.2, rev: 0.06 },
+    perc: { inst: 'drums', g: -26.1, pan: 0.4, rev: 0.12 },
     bass: { inst: 'synbass', g: -8.7, hp: 34, pk: [[900, 2, 1]] },
     ep: { inst: 'ep', g: -23.7, pan: -0.2, hp: 200, cho: 0.45, rev: 0.14, duck: 0.35 },
-    pad: { inst: 'pad', g: -13.7, hp: 250, lp: 6000, cho: 0.3, rev: 0.25, duck: 0.7 },
+    pad: { inst: 'pad', g: -13.9, hp: 250, lp: 6000, cho: 0.3, rev: 0.25, duck: 0.7 },
     gtr: { inst: 'mute', g: -14.7, pan: 0.5, hp: 350, cho: 0.2, rev: 0.08 },
     lead: { inst: 'lead', g: -4.7, rev: 0.18, echo: 0.22, hp: 220 },
     arp: { inst: 'pluck', g: -9, pan: -0.3, hp: 350, rev: 0.2, echo: 0.25, duck: 0.4 },
@@ -365,10 +365,10 @@ const neon: Song = {
 const results: Song = {
   id: 'results', bpm: 126, key: 'C', swing: [16, 0.56], echo: 0.75,
   tracks: {
-    drums: { inst: 'drums', g: -8.8, rev: 0.07 }, perc: { inst: 'drums', g: -19.6, pan: 0.35, rev: 0.1 },
-    bass: { inst: 'slap', g: -9.3, hp: 35 }, ep: { inst: 'ep', g: -24.3, pan: -0.15, cho: 0.3, rev: 0.12, hp: 170 },
+    drums: { inst: 'drums', g: -5.7, rev: 0.07 }, perc: { inst: 'drums', g: -14.3, pan: 0.35, rev: 0.1 },
+    bass: { inst: 'slap', g: -9.3, hp: 35 }, ep: { inst: 'ep', g: -23.5, pan: -0.15, cho: 0.3, rev: 0.12, hp: 170 },
     tpt: { inst: 'tpt', g: -6.1, rev: 0.22, hp: 250 }, horns: { inst: 'brass', g: -4.6, pan: -0.15, rev: 0.2, hp: 180, lp: 8500 },
-    bell: { inst: 'bell', g: -4.3, pan: 0.3, rev: 0.3, hp: 500, echo: 0.15 }, whistle: { inst: 'whistle', g: -6, rev: 0.25, hp: 250, echo: 0.1 }, str: { inst: 'strings', g: -11.7, rev: 0.25, hp: 220, duck: 0.2 },
+    bell: { inst: 'bell', g: -4.2, pan: 0.3, rev: 0.3, hp: 500, echo: 0.15 }, whistle: { inst: 'whistle', g: -6, rev: 0.25, hp: 250, echo: 0.1 }, str: { inst: 'strings', g: -11.8, rev: 0.25, hp: 220, duck: 0.2 },
   },
   sections: {
     I: { chords: 'F | G7', parts: [
@@ -395,10 +395,10 @@ const results: Song = {
 const star: Song = {
   id: 'star', bpm: 175, key: 'D', echo: 0.5,
   tracks: {
-    drums: { inst: 'drums', g: -5, rev: 0.05 }, perc: { inst: 'drums', g: -13, pan: 0.3, rev: 0.08 },
-    bass: { inst: 'synbass', g: -7, hp: 36 }, arp: { inst: 'pluck', g: -15, pan: -0.3, hp: 350, rev: 0.15, echo: 0.15, duck: 0.4 },
-    lead: { inst: 'lead', g: -13, rev: 0.15, hp: 250 }, bell: { inst: 'bell', g: -13, pan: 0.2, rev: 0.25, hp: 500 },
-    horns: { inst: 'brass', g: -13, rev: 0.18, hp: 200, lp: 9000 }, pad: { inst: 'pad', g: -19, hp: 280, rev: 0.2, duck: 0.6 },
+    drums: { inst: 'drums', g: -9.2, rev: 0.05 }, perc: { inst: 'drums', g: -12.6, pan: 0.3, rev: 0.08 },
+    bass: { inst: 'synbass', g: -10, hp: 36 }, arp: { inst: 'pluck', g: -13.4, pan: -0.3, hp: 350, rev: 0.15, echo: 0.15, duck: 0.4 },
+    lead: { inst: 'lead', g: -7.2, rev: 0.15, hp: 250 }, bell: { inst: 'bell', g: -8.8, pan: 0.2, rev: 0.25, hp: 500 },
+    horns: { inst: 'brass', g: -5, rev: 0.18, hp: 200, lp: 9000 }, pad: { inst: 'pad', g: -12.9, hp: 280, rev: 0.2, duck: 0.6 },
   },
   sections: { A: {
     chords: 'D | Bm7 | G | A7 | D | F#m7 | Em7 A7 | D',

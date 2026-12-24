@@ -433,3 +433,5 @@ export class Strips {
 export const lodOf = (q: Quality) => (q === 'high' ? { seg: 1, fine: true, tex: 512 } : q === 'medium' ? { seg: 0.75, fine: true, tex: 512 } : { seg: 0.5, fine: false, tex: 256 });
 /** Height for a chunk [x, x + len] of the walk behind the track: the mean ground, but never far above the lowest ground in it, in half-unit steps. */
 export function tier(ctx: EnvCtx, x: number, len: number): number { let s = 0, lo = Infinity; for (let i = 0; i <= 6; i++) { const y = ctx.ground(x + (i / 6) * len); s += y / 7; lo = Math.min(lo, y); } return Math.round(Math.min(s, lo + 1.6) * 2) / 2; }
+/** World height that sits `k` (0 = bottom edge, 1 = top edge) up the frame at depth z, for whatever the camera does. */
+export function frameY(cam: THREE.PerspectiveCamera, z: number, k: number): number { const e = cam.matrixWorld.elements, t = (k * 2 - 1) * Math.tan((cam.fov * Math.PI) / 360), dy = -e[9] + e[5] * t, dz = -e[10] + e[6] * t; return e[13] + (dy / Math.min(-1e-3, dz)) * (z - e[14]); }

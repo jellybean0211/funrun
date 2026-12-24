@@ -102,7 +102,7 @@ function icons(theme: ThemeId, x: CanvasRenderingContext2D, S: number): void {
 }
 /** 16 window panes: lit rooms with curtains, plants and cats, some dark ones. Bright pixels glow. */
 function windows(x: CanvasRenderingContext2D, S: number): void {
-  const c = S / 4, r = rng(5), warm = ['#ffc65a', '#ffb04a', '#ffd98a', '#ff9a5a'];
+  const c = S / 4, warm = ['#ffc65a', '#ffb04a', '#ffd98a', '#ff9a5a'];
   for (let i = 0; i < 16; i++) {
     const X = (i % 4) * c, Y = (i >> 2) * c; x.save(); x.beginPath(); x.rect(X, Y, c, c); x.clip(); x.translate(X, Y);
     if (i >= 10) {
@@ -116,7 +116,7 @@ function windows(x: CanvasRenderingContext2D, S: number): void {
       else { x.fillStyle = 'rgba(80,50,70,.55)'; for (let k = 0; k < 5; k++) x.fillRect(0, k * c * .085, c, c * .045); }
       x.fillStyle = '#3a2038';
       if (i === 1 || i === 4 || i === 8) { const k = c * .5; catHead(x, c * .5, c * .58, k); x.beginPath(); x.ellipse(c * .5, c * 1.02, k * .4, k * .5, 0, 0, 7); x.fill(); x.strokeStyle = '#3a2038'; x.lineWidth = c * .05; x.lineCap = 'round'; x.beginPath(); x.moveTo(c * .66, c * .98); x.quadraticCurveTo(c * .92, c * .95, c * .84, c * .7); x.stroke(); x.fillStyle = '#ffe27a'; for (const d of [-1, 1]) { x.beginPath(); x.arc(c * .5 + d * k * .15, c * .6, c * .025, 0, 7); x.fill(); } }
-      else if (i === 2 || i === 6) { for (let k = 0; k < 7; k++) { x.save(); x.translate(c * .5, c * .86); x.rotate((k - 3) * .33 + r() * .1); x.beginPath(); x.ellipse(0, -c * .2, c * .045, c * .2, 0, 0, 7); x.fill(); x.restore(); } x.fillRect(c * .4, c * .82, c * .2, c * .2); }
+      else if (i === 2 || i === 6) { for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? '#2f7a4c' : '#3f9a5c'; x.save(); x.translate(c * .5, c * .8); x.rotate((k - 2.5) * .5); x.beginPath(); x.ellipse(0, -c * .15, c * .075, c * .15, 0, 0, 7); x.fill(); x.restore(); } x.fillStyle = '#e0705a'; x.beginPath(); x.moveTo(c * .37, c * .78); x.lineTo(c * .63, c * .78); x.lineTo(c * .59, c); x.lineTo(c * .41, c); x.fill(); x.fillStyle = '#ff9a80'; x.fillRect(c * .35, c * .76, c * .3, c * .06); }
     }
     x.restore();
   }
@@ -174,7 +174,7 @@ function build(theme: ThemeId, S: number, detail: boolean): { a: Uint8Array; d: 
       p.r = m * k * (1 + .12 * (t - .5)) + (1 - m) * .5; p.g = m * k * .98 + (1 - m) * .5; p.b = m * k * (1.02 - .1 * (t - .5)) + (1 - m) * .56; p.h = m * (.8 + .15 * t) + .12 * n; p.ro = .85 + .5 * n * m + (1 - m) * .3;
     }, 4);
     layer(L.ROOF, (u, v, p) => {
-      const fx = u * 2 % 1, fy = v * 2 % 1, j = st(0, .018, fx) * st(1, .982, fx) * st(0, .018, fy) * st(1, .982, fy), c = ((Math.floor(u * 2) + Math.floor(v * 2)) & 1), n = sn(A, u, v), m = sn(B, u, v), g = sn(C, u, v), wet = st(.5, .6, n + .1 * (m - .5) + (1 - j) * .1);
+      const fx = u * 2 % 1, fy = v * 2 % 1, j = st(0, .018, fx) * st(1, .982, fx) * st(0, .018, fy) * st(1, .982, fy), c = ((Math.floor(u * 2) + Math.floor(v * 2)) & 1), n = sn(A, u, v), m = sn(B, u, v), g = sn(C, u, v), wet = st(.49, .63, n + .05 * (m - .5) + (1 - j) * .06);
       const k = (.86 + .09 * c + .2 * (m - .5) + .22 * (g - .5)) * (.5 + .5 * j) * (1 - .4 * wet); p.r = k; p.g = k; p.b = k * (1 + .08 * wet); p.h = (.4 + .3 * g + .15 * m) * (1 - wet) * (.3 + .7 * j) + wet * .3; p.ro = 1.1 - .98 * wet - .12 * (1 - n); p.em = wet * j;
     }, 2.4);
     const w = canvas(S, windows); layer(L.WINDOWS, (u, v, p) => { const i = ((S - 1 - ((v * S) | 0)) * S + ((u * S) | 0)) * 4, q = (z: number) => Math.pow(w[i + z] / 255, 2.2); p.r = q(0); p.g = q(1); p.b = q(2); p.h = 0; p.ro = .5; p.em = st(.18, .4, q(0) * .5 + q(1) * .6 + q(2) * .2); }, 0, true);

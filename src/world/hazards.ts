@@ -16,9 +16,9 @@ function sawGeo(c: Ctx): THREE.BufferGeometry {
   const g = new Geo(), n = 12, sh = new THREE.Shape(); for (let i = 0; i < n; i++) { const a = -i / n * 6.2832, b = -(i + .62) / n * 6.2832, d = -(i + .8) / n * 6.2832; if (!i) sh.moveTo(Math.cos(a) * .8, Math.sin(a) * .8); else sh.lineTo(Math.cos(a) * .8, Math.sin(a) * .8); sh.quadraticCurveTo(Math.cos((a + b) / 2) * .84, Math.sin((a + b) / 2) * .84, Math.cos(b) * 1, Math.sin(b) * 1); sh.quadraticCurveTo(Math.cos(d) * .95, Math.sin(d) * .95, Math.cos(d) * .82, Math.sin(d) * .82); }
   const ex = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: true, bevelThickness: .035, bevelSize: .035, bevelOffset: -.035, bevelSegments: 1, curveSegments: 2 }); const S = steel(c);
   for (const z of [.95, 0, -.95]) {
-    g.add(ex, M(0, 0, z - .035), { ...S, c2: S.c, c: mixc(S.c2!, '#b9c3d6', .4) }); const f = z > .5;
-    for (const q of f ? [1, -1] : [1]) { g.add(torus(c, .6, .055), M(0, 0, z + q * .07), { c: RED, glow: 2.6, r: .4 }); }
-    if (f) { g.lathe([[.5, 0], [.5, .05], [.46, .08], [.2, .1], [.2, .16], [.16, .2], [0, .21]], 18, M(0, 0, z + .06, Math.PI / 2, 0, 0), { c: '#c8322a', c2: RED2, r: .32 }); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832; g.add(DOME8, M(Math.cos(a) * .34, Math.sin(a) * .34, z + .13, Math.PI / 2, 0, 0, .055), { c: '#ffe9c8', r: .3, m: .4 }); } }
+    g.add(ex, M(0, 0, z - .035), { ...S, c2: S.c, c: mixc(S.c2!, '#c9d3e6', .3), glow: c.theme === 'neon' ? .35 : .08 }); const f = z > .5;
+    for (const q of f ? [1, -1] : [1]) { g.add(torus(c, .6, .055), M(0, 0, z + q * .07), { c: RED, glow: 3.4, r: .4 }); }
+    if (f) { g.lathe([[.5, 0], [.5, .05], [.46, .08], [.2, .1], [.2, .16], [.16, .2], [0, .21]], 18, M(0, 0, z + .06, Math.PI / 2, 0, 0), { c: '#e0342a', c2: '#ff7a55', r: .32, glow: c.theme === 'neon' ? 1 : .3 }); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832; g.add(DOME8, M(Math.cos(a) * .34, Math.sin(a) * .34, z + .13, Math.PI / 2, 0, 0, .055), { c: '#ffe9c8', r: .3, m: .4 }); } }
   }
   g.add(new THREE.CylinderGeometry(.13, .13, 3, 10), M(0, 0, -.35, Math.PI / 2, 0, 0), S); return g.build();
 }

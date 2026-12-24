@@ -24,6 +24,7 @@ if (Q.get('env') === '1') { const m = await import('../src/env/index'); env = m.
 else {
   s.add(new THREE.HemisphereLight(L.top, L.bot, L.hi)); sunL = new THREE.DirectionalLight(L.sun, L.si); sunL.position.set(focus.x + L.p[0] * 2, focus.y + L.p[1] * 2, L.p[2] * 2); sunL.target.position.copy(focus); sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048); const sc = sunL.shadow.camera; sc.left = -22; sc.right = 22; sc.top = 16; sc.bottom = -16; sc.near = 1; sc.far = 90; sunL.shadow.bias = -.0006; sunL.shadow.normalBias = .03; s.add(sunL, sunL.target);
 }
+if (Q.has('prof')) { const T = await import('../src/world/textures'); let a = performance.now(); T.textures(theme, q); let b = performance.now(); console.warn('PROF textures', Math.round(b - a)); for (let i = 0; i < 2; i++) { a = performance.now(); createTrack(level, q); b = performance.now(); console.warn('PROF track', Math.round(b - a)); } }
 const t0 = performance.now(), track = createTrack(level, q); const ms = Math.round(performance.now() - t0); s.add(track.root);
 const cat = new THREE.Mesh(new THREE.CapsuleGeometry(.42, .66, 6, 16), new THREE.MeshStandardMaterial({ color: '#ff9b45', roughness: .5 })); cat.castShadow = true; cat.position.set(X, Y + .75, .25); if (Q.get('cat') !== '0') s.add(cat);
 const w: World = { level, tick: 0, time: T, raceTime: T, phase: 'racing', racers: [], projectiles: [], traps: [], boxTimer: level.boxes.map(() => 0), coinTimer: level.coins.map(() => 0), events: [], rng: 1, nextId: 1 };

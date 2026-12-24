@@ -118,14 +118,14 @@ export function turfTint(shade: (x: number) => number, sty: Sty): (x: number, j:
 }
 function meadow(c: Ctx, t: Terrain, ti: number): void {
   const a = t.points[0][0], b = t.points[t.points.length - 1][0], h = heightFn(t), vis = visibleDepth(c, t), sh = wallShade(c, t), s: Sty = { c: TURF, l: L.TURF, r: .72 };
-  sweepTop(c, t, turfProfile(BACK, FRONT, .56), 14, c.lo ? .3 : .16, .1, .22, s, turfTint(sh, s));
+  sweepTop(c, t, turfProfile(BACK, FRONT, .56), 14, c.lo ? .3 : .19, .1, .22, s, turfTint(sh, s));
   drape(c, c.g(a), a, h(a), -1, BACK - .08, FRONT + .3, .5, s); drape(c, c.g(b), b, h(b), 1, BACK - .08, FRONT + .3, .5, s);
 
   // stones and buried treasures first: the soil darkens around them
-  const G = (x: number) => c.g(x), stones: [number, number, number][] = [], sph = new THREE.SphereGeometry(1, c.lo ? 8 : 12, c.lo ? 6 : 8);
+  const G = (x: number) => c.g(x), stones: [number, number, number][][] = [], i0 = Math.floor(a) - 2, sph = new THREE.SphereGeometry(1, c.lo ? 8 : 12, c.lo ? 6 : 8);
   const cols = ['#e9e2d6', '#cfc8cf', '#dcc9b0', '#b9b5c4', '#f3eadb'];
   for (let x = a + 1; x < b - .8; x += c.rr(.7, 2.1)) {
-    const y = h(x), r = c.rnd() < .22 ? c.rr(.3, .46) : c.rr(.1, .24), d = .95 + r + c.rnd() * c.rnd() * (vis - 2.4); stones.push([x, y - d, r]);
+    const y = h(x), r = c.rnd() < .22 ? c.rr(.3, .46) : c.rr(.1, .24), d = .95 + r + c.rnd() * c.rnd() * (vis - 2.4); for (let k = Math.floor(x - r * 2); k <= Math.floor(x + r * 2); k++) (stones[k - i0] ??= []).push([x, y - d, r]);
     G(x).add(sph, M(x, y - d, FRONT - .02, c.rr(-.3, .3), c.rr(-.4, .4), c.rr(-.5, .5), r * c.rr(1, 1.35), r * c.rr(.75, 1), r * .62), { c: mixc(c.pick(cols), '#a98a8a', .25), c2: c.pick(cols), l: L.STONE, r: .7, jit: .06, s: 2 });
   }
   const V = Math.min(vis, t.bottom < -1e3 ? vis : h(a) - t.bottom + 50), bands: number[] = []; for (const d of BAND) { bands.push(d); if (d > V) break; }
@@ -133,7 +133,7 @@ function meadow(c: Ctx, t: Terrain, ti: number): void {
   const bd = (k: number, x: number) => bands[k] + amp(k) * wob(x * .7, k * 1.7 + ti);
   const cellAt = (s0: number, k: number) => { const w = 3.1 + (k % 3) * .7, u = s0 / w + hash(k, 3) * 5, i = Math.floor(u), j0 = i + .22 * (hash(i, k) - .5), j1 = i + 1 + .22 * (hash(i + 1, k) - .5), f = (u - j0) / (j1 - j0); return f < 0 ? { i: i - 1, d: -f * w } : f > 1 ? { i: i + 1, d: (f - 1) * w } : { i, d: Math.min(f, 1 - f) * w }; };
   const rowK = (j: number) => Math.min(bands.length - 2, Math.floor(j / us.length)), C = SOIL.map(rgb);
-  skirt(c, skirtPath(t, FRONT - .12, .14, .3, c.lo ? .5 : .26, .4), nv, (p, j, o) => {
+  skirt(c, skirtPath(t, FRONT - .12, .14, .3, c.lo ? .5 : c.hi ? .3 : .36, .45), nv, (p, j, o) => {
     if (j === nv - 1) { o.d = bands[bands.length - 1] + 1; o.out = 0; return; }
     const k = rowK(j), u = us[j % us.length], q = p.s; o.d = lerp(bd(k, q), bd(k + 1, q), u);
     const pill = 1 - Math.pow(Math.abs(2 * u - 1), 3.2), e = cellAt(q, k), gr = smooth(0, .3, e.d);
@@ -142,7 +142,7 @@ function meadow(c: Ctx, t: Terrain, ti: number): void {
     const k = j === nv - 1 ? bands.length - 2 : rowK(j), u = j === nv - 1 ? 1 : us[j % us.length], e = cellAt(p.s, k), v = 1 + (hash(e.i, k + 7) - .5) * .16, A = C[Math.min(k, C.length - 1)], deep = 1 - .5 * smooth(2.5, 10, d);
     o.r = A[0] * v * lerp(.86, 1, deep); o.g = A[1] * v * deep; o.b = A[2] * v * lerp(1.04, deep, .5) * deep;
     o.ao = (u === 0 || u === 1 ? .5 : 1) * (.45 + .55 * smooth(0, .28, e.d)) * (k === 0 ? lerp(.35, 1, smooth(.45, 1.2, d)) : 1);
-    if (!p.wall) { const y = p.h - d; for (const q of stones) { const dx = p.x - q[0], dy = y - q[1], D = Math.hypot(dx, dy); if (D < q[2] * 1.9) o.ao *= lerp(.55, 1, smooth(q[2] * .9, q[2] * 1.9, D)); } }
+    const near = p.wall ? undefined : stones[Math.floor(p.x) - i0]; if (near) { const y = p.h - d; for (const q of near) { const dx = p.x - q[0], dy = y - q[1], D = Math.hypot(dx, dy); if (D < q[2] * 1.9) o.ao *= lerp(.55, 1, smooth(q[2] * .9, q[2] * 1.9, D)); } }
   });
 
   // roots from under the lip
@@ -187,7 +187,7 @@ function harbor(c: Ctx, t: Terrain, ti: number): void {
   const bed = columns(t, a + .05, b - .05, 1); c.spread(grid(bed.length, 2, (i, j, o) => { o.x = bed[i]; o.y = h(bed[i]) - .13; o.z = j ? -2.5 : 2.1; }), { c: '#5b3826', r: .9, ao: .5 });
   // long beams under the lip, front and back
   const run = (step: number, f: (x0: number, x1: number, i: number) => void) => { const n = Math.max(1, Math.round(len / step)); for (let i = 0; i < n; i++) f(a + len * i / n, a + len * (i + 1) / n, i); };
-  run(3.9, (x0, x1) => { const x = (x0 + x1) / 2, g = c.g(x), f = g.n, w = x1 - x0; g.box(w - .04, .36, .26, .05, M(x, -.36, FRONT + .1), { c: '#9c5c39', c2: '#c17c4c', l: L.WOOD, r: .7, jit: .07 }); for (const q of [-.5, .5]) g.box(.3, .4, .06, .03, M(x + q * (w - .5), -.36, FRONT + .25), { c: '#5c5a6a', c2: '#85849a', r: .4, m: .75, l: L.METAL }); g.warp(f, X => h(X)); });
+  run(1.3, (x0, x1, i) => { const x = (x0 + x1) / 2, g = c.g(x), f = g.n, w = x1 - x0; g.box(w - (i % 3 ? 0 : .03), .36, .26, .05, M(x, -.36, FRONT + .1), { c: '#9c5c39', c2: '#c17c4c', l: L.WOOD, r: .7, jit: .07 }); if (i % 3 === 0) for (const q of [-.2, .2]) g.box(.27, .4, .06, .03, M(x0 + q, -.36, FRONT + .25), { c: '#5c5a6a', c2: '#85849a', r: .4, m: .75, l: L.METAL }); g.warp(f, X => h(X)); });
 
   // pilings with rope collars, fenders and swags
   const pn = Math.max(1, Math.round((len - 1.2) / 5.2)), deep = Math.min(vis + 1, h(a) - t.bottom), px: number[] = []; for (let i = 0; i <= pn; i++) px.push(a + .6 + (len - 1.2) * i / pn);

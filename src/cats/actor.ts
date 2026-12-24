@@ -33,8 +33,8 @@ export class Cat implements CatActor {
   // follow-through
   private sEar = new Spring(260, 15); private sEar2 = new Spring(170, 9); private sTail = [0, 1, 2].map(i => new Spring(130 - i * 34, 13 - i * 2.6)); private sTailY = [0, 1, 2].map(i => new Spring(130 - i * 34, 13 - i * 2.6));
   private sCheek = new Spring(420, 15); private sBelly = new Spring(330, 14); private sHat = new Spring(200, 8.5); private sHatX = new Spring(200, 8.5); private sSq = new Spring(330, 17); private sSize = new Spring(260, 15); private sHeadY = new Spring(160, 16); private sLean = new Spring(90, 14);
-  private headY = 0; private headV = 0; private lastVx = 0; private accX = 0; private spin = 0; private yaw = 0; private vis = 1; private popV = 0; private lastMode: ModeId | '' = ''; private lastGround = true; private lastVy = 0;
-  private blinkT: number; private blink = 0; private blink2 = false; private rnd: number; private star = 0; private flash = 0; private time = 0; private gx = 0; private gy = 0; private lookK = 0; private lookYaw = 0; private lookPitch = 0;
+  private headY = 0; private headV = 0; private lastVx = 0; private accX = 0; private spin = 0; private yaw = 0; private popV = 0; private lastMode: ModeId | '' = ''; private lastVy = 0;
+  private blinkT: number; private blink = 0; private blink2 = false; private rnd: number; private star = 0; private flash = 0; private time = 0; private gx = 0; private gy = 0; private lookK = 0; private lookYaw = 0; private lookPitch = 0; private tilt = 0; private rise = 0;
 
   constructor(look: CatLook, quality: Quality = 'high') {
     this.lod = quality === 'low' ? 1 : 0; this.hi = quality === 'high'; this.seed = Math.random() * 10; this.rnd = this.seed; this.blinkT = 1 + this.seed * 0.3; this.sSize.x = 1; this.sSq.x = 1;
@@ -103,7 +103,7 @@ export class Cat implements CatActor {
     if (m === 'jump') this.sSq.v += 4.2;
     if ((l === 'fall' || l === 'jump') && (m === 'run' || m === 'gallop' || m === 'slide' || m === 'finishRun' || m === 'finish')) this.sSq.v -= clamp(-this.lastVy * 0.32, 2.5, 7.5);
     if (m === 'slide' || m === 'wall') this.sSq.v -= 2.5;
-    if (l === 'dead') { this.vis = 0; this.sSize.x = 0.02; this.sSize.v = 9; }
+    if (l === 'dead') { this.sSize.x = 0.02; this.sSize.v = 9; }
     if (m === 'gallop') this.sSq.v -= 3;
   }
 
@@ -112,9 +112,9 @@ export class Cat implements CatActor {
     // what the head feels: its own bobbing plus the flight
     const hy = o.y + o.sq * 0.6, hv = dt > 0 ? (hy - this.headY) / dt : 0; this.headY = hy; this.headV += (clamp(hv, -6, 6) - this.headV) * (1 - exp(-dt * 30));
     const ax = dt > 0 ? clamp((pose.vx - this.lastVx) / dt, -120, 120) : 0; this.lastVx = pose.vx; this.accX += (ax - this.accX) * (1 - exp(-dt * 14));
-    if (!pose.grounded) this.lastVy = pose.vy; this.lastGround = pose.grounded;
+    if (!pose.grounded) this.lastVy = pose.vy;
     const flight = pose.grounded ? 0 : clamp(pose.vy / 20, -1.3, 1.3), vv = clamp(this.headV * 0.22 + flight * 0.55, -1, 1), lean = clamp(this.accX * 0.006, -0.3, 0.3);
-    const size = mode === 'dead' ? 0 : pose.shrink ? 0.55 : 1; let sq = o.sq + this.popV * 0; if (this.popV) { this.sSq.v -= this.popV; this.popV = 0; } sq = o.sq;
+    const size = mode === 'dead' ? 0 : pose.shrink ? 0.55 : 1; const sq = o.sq; if (this.popV) { this.sSq.v -= this.popV; this.popV = 0; }
     for (let i = 0; i < n; i++) {
       this.sEar.step(vv, h); this.sEar2.step(this.sEar.x, h); this.sCheek.step(-vv, h); this.sBelly.step(-vv, h); this.sHat.step(vv, h); this.sHatX.step(clamp(-o.headX - this.accX * 0.004, -0.4, 0.4), h); this.sSq.step(1, h); this.sHeadY.step(o.headY, h); this.sLean.step(lean, h);
       let a = vv, b = o.tailY; for (let j = 0; j < 3; j++) { a = this.sTail[j].step(a, h); b = this.sTailY[j].step(b, h); }
@@ -124,8 +124,11 @@ export class Cat implements CatActor {
     // whole-body turns that must not be cross-faded: wind down the short way
     if (mode === 'hit') this.spin = o.spin; else { let r = this.spin % (2 * PI); if (r > PI) r -= 2 * PI; if (r < -PI) r += 2 * PI; this.spin = r * exp(-dt * 16); }
     if (mode === 'finish' || mode === 'win') this.yaw = o.spinY; else { let r = this.yaw % (2 * PI); if (r > PI) r -= 2 * PI; if (r < -PI) r += 2 * PI; this.yaw = r * exp(-dt * 12); }
-    te.set(0, 0, 0); this.spinNode.rotation.set(0, PI / 2 - o.face + this.yaw, 0); this.turn.rotation.x = 0;
+    this.spinNode.rotation.set(0, PI / 2 - o.face + this.yaw, 0); this.turn.rotation.x = 0;
     this.spinNode.rotation.order = 'YXZ'; this.spinNode.rotation.x = this.spin; this.spinNode.position.y = 0.62 + o.lift; this.spinNode.rotation.z = 0;
+
+    // slopes: crawling and sliding cats lie on them, running cats lean a little and place their feet
+    { const sl = pose.grounded ? clamp(pose.slope, -1.2, 1.2) : 0, want = Math.atan(sl) * (mode === 'slide' || mode === 'gallop' || mode === 'hit' ? 1 : 0.42), k = 1 - exp(-dt * 16); this.tilt += (want - this.tilt) * k; this.rise += ((sl - Math.tan(want)) - this.rise) * k; this.pop.rotation.z = this.tilt; }
 
     // look-at: eyes first, then the head follows a little
     let gx = o.gx, gy = o.gy, ly = 0, lp = 0;
@@ -137,12 +140,12 @@ export class Cat implements CatActor {
     const B = this.bones, hips = B[BONE.hips], hp = BONES[0].p, cx = this.sLean.x;
     hips.position.set(hp[0] + o.x, hp[1] + o.y, hp[2] + o.z); hips.rotation.set(o.hipX, o.hipY, o.hipZ);
     this.rot('spine', o.spX + cx * 0.4, o.spY, o.spZ); this.rot('chest', o.chX + cx * 0.4, o.chY, o.chZ); const br = 1 + o.breath; B[BONE.chest].scale.set(br, 1, br);
-    const belly = B[BONE.belly], bp = BONES[BONE.belly].p, sp = BONES[BONE.spine].p; belly.position.set(bp[0] - sp[0], bp[1] - sp[1] + this.sBelly.x * 0.05, bp[2] - sp[2]); belly.scale.setScalar(1 + o.breath * 1.2);
+    const belly = B[BONE.belly], bp = BONES[BONE.belly].p, sp = BONES[BONE.spine].p; belly.position.set(bp[0] - sp[0], bp[1] - sp[1] + this.sBelly.x * 0.05, bp[2] - sp[2] - o.flat * 0.09); { const bs = 1 + o.breath * 1.2; belly.scale.set(bs + o.flat * 0.08, bs, bs * (1 - 0.35 * o.flat)); }
     const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.75, 1.2), hw = 1 / sqrt(hs); head.scale.set(hw, hs, hw); }
     this.rot('jaw', o.mouth * 0.42, 0, 0);
     for (let i = 0; i < 2; i++) { const cb = B[i ? BONE.cheekR : BONE.cheekL], r = BONES[i ? BONE.cheekR : BONE.cheekL].p, hd = BONES[BONE.head].p; cb.position.set(r[0] - hd[0], r[1] - hd[1] + this.sCheek.x * 0.055 + o.cheek * 0.02, r[2] - hd[2]); }
     // ears: back at speed, dragged by the wind, tips last
-    const e1 = -this.sEar.x * 0.55, e2 = -this.sEar2.x * 0.95; void e1;
+    const e2 = -this.sEar2.x * 0.95;
     this.rot('earL', o.earX - abs(this.sEar.x) * 0.1 + this.sEar.x * -0.25, 0, -(o.earZ + o.earL) + this.sEar.x * 0.5); this.rot('earR', o.earX - abs(this.sEar.x) * 0.1 + this.sEar.x * -0.25, 0, o.earZ + o.earR - this.sEar.x * 0.5);
     this.rot('tipL', o.earX * 0.55 + e2 * 0.3 + this.flopL * (1.35 + e2 * 0.7), 0, this.sEar2.x * 0.5 - o.earZ * 0.4); this.rot('tipR', o.earX * 0.55 + e2 * 0.3 + this.flopR * (1.35 + e2 * 0.7), 0, -this.sEar2.x * 0.5 + o.earZ * 0.4);
 
@@ -151,7 +154,7 @@ export class Cat implements CatActor {
     // limbs
 this.arm(0, o.aLs, o.aLt, o.aLr, o.aLe, o.aLh); this.arm(1, o.aRs, -o.aRt, -o.aRr, o.aRe, o.aRh);
     for (let i = 0; i < 4; i++) { const n = i < 2 ? (i ? 'foreR' : 'foreL') : i > 2 ? 'handR' : 'handL', r = BONES[BONE[n]], q = rest(r.parent!), e = 1 + o.aLen; B[BONE[n]].position.set((r.p[0] - q[0]) * e, (r.p[1] - q[1]) * e, (r.p[2] - q[2]) * e); } // arms reach past the big head
-    this.leg(this.legs[0], hips, o.fLx, o.fLy, o.fLz, o.fLp); this.leg(this.legs[1], hips, -o.fRx, o.fRy, o.fRz, o.fRp);
+    const fr = this.rise * cos(o.face); this.leg(this.legs[0], hips, o.fLx, o.fLy + o.fLz * fr, o.fLz, o.fLp - fr * 0.6); this.leg(this.legs[1], hips, -o.fRx, o.fRy + o.fRz * fr, o.fRz, o.fRp - fr * 0.6);
 
     // tail: a travelling wave over the pose, with lag
     for (let i = 0; i < 6; i++) { const sL = this.sTail[i >> 1].x, yL = this.sTailY[i >> 1].x, wv = sin(time * o.tailW - i * 0.75) * o.tailA; this.rot('tail' + i, (i ? 0 : o.tailX) + o.tailC + wv * o.tailV + sL * (0.12 + i * 0.05), 0, 0); B[BONE.tail0 + i].rotation.y = yL * 0.3 + wv; B[BONE.tail0 + i].rotation.z = wv * (i < 2 ? 0 : -0.9) - yL * (i < 2 ? 0 : 0.25); }

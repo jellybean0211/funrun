@@ -20,8 +20,8 @@ export class RaceCamera {
   update(p: Racer, alpha: number, dt: number, aspect: number): void {
     this.t += dt;
     const x = p.px + (p.x - p.px) * alpha, y = p.py + (p.y - p.py) * alpha;
-    const jump = x - this.lastX; this.lastX = x;
-    if (Math.abs(jump) > 3) this.off -= jump;                                 // teleport: glide over instead of cutting
+    const jump = x - this.lastX; this.lastX = x; if (Math.abs(jump) > 40) this.y = y;
+    if (Math.abs(jump) > 3) { this.off = THREE.MathUtils.clamp(this.off - jump, -16, 16); if (Math.abs(jump) > 40) this.off = 0; } // teleport: glide over instead of cutting
     const dead = p.mode === 'dead';
     this.off = damp(this.off, dead ? 0 : -(p.vx - 11) * 0.13, Math.abs(this.off) > 4 ? 5 : 3, dt);
     const want = p.grounded || p.mode === 'dead' ? y + p.slope * 2 : THREE.MathUtils.clamp(this.y, y - 2.2, y + 0.4);
@@ -34,8 +34,8 @@ export class RaceCamera {
     if (this.intro > 0) {
       this.toP.copy(c.position); this.toQ.copy(c.quaternion);
       const a = 0.35 + 0.35 * (1 - this.intro);
-      this.from.set(x + 4.6 + Math.sin(a) * 3, y + 1.5, 8.2 / Math.min(1.2, Math.max(0.55, aspect)) * 1.1);
-      c.position.copy(this.from); c.lookAt(x - 0.4, y + 0.95, 0); this.fromQ.copy(c.quaternion);
+      this.from.set(x + 2.6 + Math.sin(a) * 3, y + 1.5, 8.2 / Math.min(1.2, Math.max(0.55, aspect)) * 1.1);
+      c.position.copy(this.from); c.lookAt(x - (aspect > 1 ? 1.7 : 0.3), y + 1.15, 0); this.fromQ.copy(c.quaternion);
       const e = this.intro * this.intro * (3 - 2 * this.intro);
       c.position.lerpVectors(this.toP, this.from, e); c.quaternion.slerpQuaternions(this.toQ, this.fromQ, e);
     }

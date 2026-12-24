@@ -6,7 +6,7 @@ import { Geo, L, M, grid, mixc, rgb, type Sty } from './geo';
 import { DOME, DOME8, torus } from './terrain';
 
 const COL: Record<ThemeId, { a: string; a2: string; b: string; b2: string; trim: string }> = {
-  meadow: { a: '#f0483c', a2: '#ff7a66', b: '#fff1d8', b2: '#ffffff', trim: '#ffcf2e' }, harbor: { a: '#ff7258', a2: '#ffa085', b: '#fff0d6', b2: '#ffffff', trim: '#1fb0b8' }, neon: { a: '#7a35c8', a2: '#b06af0', b: '#3a2f78', b2: '#8175d0', trim: '#2ee6ff' },
+  meadow: { a: '#f0483c', a2: '#ff7a66', b: '#fff1d8', b2: '#ffffff', trim: '#ffcf2e' }, harbor: { a: '#ff7258', a2: '#ffa085', b: '#fff0d6', b2: '#ffffff', trim: '#1fb0b8' }, neon: { a: '#b02a9a', a2: '#ff4fc8', b: '#8f86dc', b2: '#efeaff', trim: '#2ee6ff' },
 };
 /** Puffy candy-striped post. */
 function post(c: Ctx, g: Geo, x: number, y: number, z: number, h: number, r: number): void {

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { rng } from '../render/kit';
 import type { EnvView } from '../core/types';
 import { finishEnv, margin, setRim, skyEnvMap, sunRig, type EnvCtx, type Item } from './common';
-import { Geo, Glow, Strips, TILES, fishShape, glowMaterial, layerArray, lodOf, rrect, sceneryMaterial, tier, type Layer, type V3 } from './props-lib';
+import { Geo, Glow, Strips, TILES, fishShape, glowMaterial, layerArray, lodOf, rrect, sceneryMaterial, frameY, tier, type Layer, type V3 } from './props-lib';
 import { cloudTexture, paintedSky } from './props-sky';
 import * as P from './neon-props';
 import { AMBER, CREAM, CYAN, LIME, N, PINK, RED, VIOLET } from './neon-props';
@@ -193,5 +193,5 @@ function foreground(ctx: EnvCtx, S: Strips, mat: THREE.Material, Q: { seg: numbe
   const gs = [1, 2, 3].map(k => { const g = new Geo(Q.seg, Q.fine, 500 + k); for (let i = 0; i < 2; i++) { const x = 5 + i * 15; g.box(x, -4, 0, 0.3, 3.85, 0.3, { c: '#1f1a44', t: '#3a3270', r: 0.35 }, 0.06); ears(g, x, -0.18, 0, 0.42, '#3a3270', i ? CYAN : PINK, 0.2, 0.12); g.boxc(x, -0.55, 0.16, 0.08, 0.3, 0.03, { c: i ? CYAN : PINK, e: 2 }, 0); }
     g.rope([5, -0.7, 0], [20, -0.75, 0], 0.55, 0.045, { c: '#2a2358' }, 14, 5); g.rope([5, -0.85, 0.05], [20, -0.7, 0.05], 0.9, 0.03, { c: '#2a2358' }, 14, 4); if (k === 2) { g.slab(rrect(1.9, 0.62, 0.12), 0.12, { c: '#2a2358', t: '#4a4288' }, 0.04, 12.4, -1.55, 0.1); } return g.build(); });
   S.add(gs, mat, 34, -60, ctx.length + 60, 6.4, { parent: grp, name: 'front' });
-  ctx.onUpdate((_d, _t, _f, cam) => { grp.position.set(0, cam.position.y - 0.345 * (cam.position.z - 6.4), 6.4); });
+  ctx.onUpdate((_d, _t, _f, cam) => { grp.position.set(0, frameY(cam, 6.4, 0.115) - 0.05, 6.4); });
 }
