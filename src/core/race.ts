@@ -35,7 +35,7 @@ export class Race {
   static async create(o: RaceOpts, progress: (k: number) => void): Promise<Race> {
     const r = new Race(o), s = r.scene;
     progress(0.1); await nextFrame();
-    r.env = createEnv(o.level.theme, { quality: o.quality, renderer: o.renderer, length: o.level.finishX });
+    r.env = createEnv(o.level.theme, { quality: o.quality, renderer: o.renderer, length: o.level.finishX, level: o.level });
     s.background = r.env.background; s.fog = r.env.fog; s.environment = r.env.envMap; s.add(r.env.root);
     progress(0.45); await nextFrame();
     r.track = createTrack(o.level, o.quality); s.add(r.track.root);

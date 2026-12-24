@@ -7,7 +7,7 @@ export function createRenderer(canvas: HTMLCanvasElement, quality: Quality): THR
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.NoToneMapping;               // post.ts tone-maps (ACES-like, saturated) at the end of its chain
   r.shadowMap.enabled = true;
-  r.shadowMap.type = quality === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  r.shadowMap.type = THREE.PCFShadowMap;
   return r;
 }
 /** The race camera: a long lens slightly above the track, looking a little ahead, so that depth reads but play stays 2D. */

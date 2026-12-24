@@ -23,7 +23,7 @@ export class Showroom {
 
   constructor(private renderer: THREE.WebGLRenderer, private quality: Quality, look: CatLook) {
     this.world = createWorld(LEVEL, { seed: 1, racers: [0, 1, 2, 3].map(() => ({ isBot: true, botSkill: 0 })) });
-    this.env = createEnv('meadow', { quality, renderer, length: 60 });
+    this.env = createEnv('meadow', { quality, renderer, length: 60, level: LEVEL });
     this.track = createTrack(LEVEL, quality);
     this.cat = createCat(look, { quality });
     this.scene.background = this.env.background; this.scene.fog = this.env.fog; this.scene.environment = this.env.envMap;

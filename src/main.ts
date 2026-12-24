@@ -200,7 +200,7 @@ async function boot(): Promise<void> {
   const u = ui as typeof ui & { setPortraits?(p: Partial<Record<CatId, string>>): void; setItemIcons?(p: Record<string, string>): void };
   u.setItemIcons?.(renderItemIcons(renderer, 192));
   const shots: Partial<Record<CatId, string>> = {};
-  for (const [i, c] of CATS.entries()) { shots[c.id] = await portrait(renderer, { cat: c.id, hat: 'none' }, 192); ui.setLoading(0.72 + 0.03 * i, 'Winding up mice'); }
+  for (const [i, c] of CATS.entries()) { shots[c.id] = await portrait({ cat: c.id, hat: 'none' }, 192); ui.setLoading(0.72 + 0.03 * i, 'Winding up mice'); }
   u.setPortraits?.(shots);
   resize(); state = 'menu'; room!.update(0.016, aspect); room!.post.render(0.016);
   ui.setLoading(1); ui.show('title'); audio.music('menu');

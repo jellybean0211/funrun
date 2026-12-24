@@ -1,0 +1,51 @@
+/** fx.html?e=<effect>&ts=0.05,0.2,…&theme=meadow&q=high&cols=3 — real sim, one contact sheet per effect. &post=1 uses the shipping post chain. */
+import * as THREE from 'three';
+import { createRenderer, placeCamera } from '../src/render/stage';
+import { at, merge, paint, rbox, toy } from '../src/render/kit';
+import { createWorld, step } from '../src/sim/index';
+import { createFx } from '../src/fx/index';
+import { LANE_Z, TICK } from '../src/core/constants';
+import type { CatActor, Input, ItemId, Level, Quality, SimEvent, ThemeId, World } from '../src/core/types';
+const q = new URLSearchParams(location.search), e = q.get('e') ?? 'run', theme = (q.get('theme') ?? 'meadow') as ThemeId, quality = (q.get('q') ?? 'high') as Quality, ts = (q.get('ts') ?? '0.05,0.12,0.25,0.4,0.6,0.9').split(',').map(Number);
+const W = innerWidth, H = innerHeight, cols = +(q.get('cols') ?? (ts.length > 1 ? 3 : 1)), rows = Math.ceil(ts.length / cols), cw = Math.floor(W / cols), ch = Math.floor(H / rows);
+const cv = document.getElementById('c') as HTMLCanvasElement, r = createRenderer(cv, quality); r.setSize(W, H); r.toneMapping = THREE.NeutralToneMapping;
+const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, cw / ch), pal = { meadow: ['#8fd8f5', '#8ed44a', '#e9c795', '#fff6e0', '#79c06a'], harbor: ['#ffd0a0', '#d9a066', '#a86f45', '#ffd9a0', '#4fa3a8'], neon: ['#241a52', '#4a4580', '#2c2658', '#b9a6ff', '#352a78'] }[theme];
+s.background = new THREE.Color(pal[0]); s.add(new THREE.HemisphereLight(theme === 'neon' ? '#8f7bff' : '#d8efff', '#a08a78', theme === 'neon' ? 1.1 : 1.7)); const sun = new THREE.DirectionalLight(pal[3], theme === 'neon' ? 1.6 : 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -8, near: 1, far: 60 }); s.add(sun, sun.target);
+const lv: Level = { id: 'fx', name: '', theme, blurb: '', difficulty: 1, startX: 0, finishX: e === 'finish' ? 46 : 500, killY: -14, terrain: [{ points: [[-30, 0], [700, 0]], bottom: -8 }], blocks: e === 'wall' ? [{ x: 45, y: 0, w: 3, h: 7 }] : [], platforms: [], hazards: [], pads: e === 'pad' ? [{ x: 42, y: 0, w: 2.5 }] : [], springs: e === 'spring' ? [{ x: 43, y: 0, vy: 26 }] : [], boxes: e === 'boxhit' ? [{ x: 43, y: 1.2 }] : [], coins: e === 'coin' ? [0, 1, 2, 3].map(i => ({ x: 42 + i * 1.4, y: 0.9 })) : [] };
+const g = [at(paint(rbox(300, 1, 4.8, 0.2), pal[1]), 60, -0.5, -0.2), at(paint(rbox(300, 6, 4.4, 0.2), pal[2]), 60, -3.9, -0.3)]; for (let i = 0; i < 40; i++) g.push(at(paint(new THREE.SphereGeometry(6, 24, 16), pal[4]), i * 8, -3 - (i % 3), -22, 0, 0, 0, [1.3, 1, 0.5])); for (const b of lv.blocks) g.push(at(paint(rbox(b.w, b.h, 4, 0.2), pal[2], pal[1]), b.x + b.w / 2, b.y + b.h / 2, 0));
+const gm = new THREE.Mesh(merge(g), toy({ vertexColors: true, roughness: theme === 'neon' ? 0.3 : 0.8 })); gm.receiveShadow = true; s.add(gm);
+const w = createWorld(lv, { seed: 5, racers: [0, 1, 2, 3].map(i => ({ isBot: i > 0, botSkill: 0.5 })) }), inp: Input[] = [0, 1, 2, 3].map(() => ({ up: false, down: false, use: false }));
+// cats: the shipping ones when they exist, else a stand-in of the same size
+let cats: CatActor[] = []; const mod = import.meta.glob('../src/cats/index.ts')['../src/cats/index.ts'];
+if (mod && !q.get('nocat')) try { const m = await mod() as { preloadCats(): Promise<void>; createCat(l: object, o: object): CatActor }; await m.preloadCats(); cats = ['biscuit', 'luna', 'mochi', 'pumpkin'].map(c => m.createCat({ cat: c, hat: 'none' }, { quality })); } catch (x) { console.warn('cats', x); }
+const dummy = cats.length ? [] : ['#f2a65a', '#8a7fd8', '#fff1df', '#5a5f78'].map(c => { const p = [at(paint(new THREE.CapsuleGeometry(0.42, 0.6, 8, 20), c), 0, 0.55, 0, 0, 0, Math.PI / 2), at(paint(new THREE.SphereGeometry(0.46, 24, 18), c), 0.42, 1.08, 0)]; for (const z of [-0.24, 0.24]) p.push(at(paint(new THREE.ConeGeometry(0.17, 0.36, 14), c), 0.38, 1.56, z)); for (const [x, z] of [[-0.4, 0.2], [0.4, 0.2], [-0.4, -0.2], [0.4, -0.2]]) p.push(at(paint(new THREE.CapsuleGeometry(0.12, 0.2, 5, 10), c), x, 0.2, z)); const m = new THREE.Mesh(merge(p), toy({ vertexColors: true })); m.castShadow = true; return m; });
+const roots = cats.length ? cats.map(c => c.root) : dummy; s.add(...roots);
+const t0 = performance.now(), fx = createFx(theme, quality), buildMs = performance.now() - t0; s.add(fx.root);
+const A = w.racers, fire = (ev: SimEvent) => { fx.handle(ev, w); }, give = (i: number, id: ItemId) => { A[i].item = id; A[i].roulette = 0; inp[i].use = true; };
+const place = (...x: number[]) => x.forEach((v, i) => { const a = A[i] as typeof A[0] & Record<string, number>; a.x = a.px = v; a.y = a.py = 0; a.vx = 11; a.vy = 0; });
+for (let i = 0; i < 185; i++) step(w, inp); place(40, 37, 34.5, 32); let cx = 0, follow = true;
+const solo = () => place(40, -20, -22, -24);
+// each effect: start(), and per-tick inputs
+const SC: Record<string, { start: () => void; tick?: (t: number) => void; pre?: number; cam?: number }> = {
+  run: { start: () => {}, pre: 0.5 }, slide: { start: () => { inp[0].down = true; inp[2].down = true; }, pre: 0.2 },
+  jump: { start: () => { inp[0].up = true; inp[1].up = true; }, tick: t => { if (t > 0.15) inp[0].up = false; }, pre: 0.2 }, dive: { start: () => { inp[0].up = inp[2].up = true; }, tick: t => { if (t > 0.35) { inp[0].up = false; inp[0].down = true; } }, pre: 0.2 },
+  wall: { start: () => { solo(); A[0].x = A[0].px = 41.5; inp[0].up = true; }, tick: t => { inp[0].up = t < 0.75 || (t > 0.95 && t < 1.1); }, cam: 42 },
+  pad: { start: () => place(40, 37, -22, -24) }, spring: { start: () => place(41.5, -20, -22, -24), cam: 42 }, coin: { start: () => place(41, -20, -22, -24) }, boxhit: { start: () => { solo(); } },
+  ready: { start: () => { A.forEach((a, i) => { a.item = (['yarn', 'star', 'cucumber', 'mouse'] as ItemId[])[i]; a.roulette = 0.02; }); }, pre: 0.2 }, ready2: { start: () => { A.forEach((a, i) => { a.item = (['storm', 'box', 'bubble', 'zoomies'] as ItemId[])[i]; a.roulette = 0.02; }); }, pre: 0.2 },
+  boost: { start: () => { give(0, 'zoomies'); A[1].boost = 1.2; }, pre: 0.2 }, yarn: { start: () => { place(36, 43, 41, 30); give(0, 'yarn'); }, cam: 40 }, mouse: { start: () => { place(32, 43, 39, 30); (w as unknown as { order: number[] }).order?.splice(0, 4, 1, 2, 0, 3); give(0, 'mouse'); }, cam: 39 },
+  cucumber: { start: () => { place(41, 34, 30, 27); give(0, 'cucumber'); }, cam: 38 }, bubble: { start: () => { give(0, 'bubble'); give(2, 'bubble'); }, pre: 0.2 }, block: { start: () => { A[0].bubble = 5; }, tick: t => { if (Math.abs(t - 0.1) < TICK / 2) { A[0].bubble = 0; fire({ t: 'block', slot: 0, x: A[0].x, y: A[0].y }); } }, pre: 0.6 },
+  star: { start: () => { give(0, 'star'); }, pre: 0.2 }, storm: { start: () => { place(42, 39, 36.5, 33); (w as unknown as { order: number[] }).order?.splice(0, 4, 0, 1, 2, 3); give(3, 'storm'); }, cam: 38 },
+  hit: { start: () => { fire({ t: 'hit', slot: 0, by: 1, cause: 'yarn', x: A[0].x, y: 0 }); A[0].mode = 'hit'; A[0].modeTime = 0; }, pre: 0.2 }, swap: { start: () => { place(35, 42, 30, 28); (w as unknown as { order: number[] }).order?.splice(0, 4, 1, 0, 2, 3); give(0, 'box'); }, cam: 39 },
+  die: { start: () => { fire({ t: 'die', slot: 0, x: A[0].x, y: 0, cause: 'saw' }); A[0].mode = 'dead'; A[0].modeTime = 0; A[0].vx = 0; }, pre: 0.2 }, respawn: { start: () => { fire({ t: 'respawn', slot: 0, x: A[0].x, y: 0 }); }, pre: 0.2 },
+  place: { start: () => { fire({ t: 'place', slot: 0, place: 3 }); fire({ t: 'place', slot: 0, place: 2 }); }, pre: 0.2 }, finish: { start: () => place(45, 41, 38, 35), cam: 50 }, go: { start: () => fire({ t: 'count', n: 0 }), pre: 0.1 },
+  chaos: { start: () => { place(42, 39.5, 36, 32); A[0].boost = 3; A[1].star = 4; A[2].shrink = 3; A[2].bubble = 3; give(3, 'yarn'); }, tick: t => { if (Math.abs(t - 0.2) < TICK / 2) { give(0, 'cucumber'); fire({ t: 'boxHit', slot: 0, x: A[0].x, y: 1.2, index: 0 }); fire({ t: 'hit', slot: 1, by: 0, cause: 'mouse', x: A[1].x, y: 0 }); fire({ t: 'storm', by: 3, slots: [0, 2] }); } }, pre: 0.5 },
+};
+const zoom = +(q.get('z') ?? 2), ox = +(q.get('x') ?? 0), oy = +(q.get('y') ?? 1.5), sc = SC[e]; let time = 0, focus = 0, max = '';
+const tick = (n: number) => { step(w, inp); inp.forEach(i => { i.use = false; }); for (const ev of w.events) fx.handle(ev, w); if (follow) focus = sc.cam ?? A[0].x; placeCamera(cam, focus, 0); cam.aspect = cw / ch; if (zoom !== 1) { cam.fov = 30 / zoom; cam.lookAt(focus + ox, oy, 0); } cam.updateProjectionMatrix(); cam.updateMatrixWorld(); fx.update(w, 1, TICK, cam); A.forEach((a, i) => { roots[i].position.set(a.x, a.y, LANE_Z[i]); roots[i].visible = a.mode !== 'dead'; if (cats.length) cats[i].update(TICK, { mode: a.mode, modeTime: a.modeTime, vx: a.vx, vy: a.vy, slope: a.slope, grounded: a.grounded, boost: a.boost > 0, star: a.star > 0, shrink: a.shrink > 0, invuln: a.invuln > 0 }); else { roots[i].scale.setScalar(a.shrink > 0 ? 0.62 : 1); roots[i].rotation.z = a.mode === 'hit' ? -a.modeTime * 9 : a.mode === 'slide' ? 0.15 : 0; } }); void n; };
+sc.pre && (() => { for (let i = 0; i < sc.pre! / TICK; i++) tick(0); })(); void cx; cx = 1; sc.start(); r.setScissorTest(true); r.info.autoReset = false; r.shadowMap.enabled = q.get('sh') !== '0';
+const post = q.get('post') ? (await (import.meta.glob('../src/render/post.ts')['../src/render/post.ts']() as Promise<{ createPost: (...a: unknown[]) => import('../src/core/types').Post }>)).createPost(r, s, cam, quality) : null;
+if (post) { r.setScissorTest(false); post.setSize(W, H, 1); }
+ts.forEach((T, i) => { while (time < T - 1e-6) { time += TICK; sc.tick?.(time); tick(time); } sun.position.set(focus - 6, 14, 10); sun.target.position.set(focus + 4, 0, 0); r.info.reset(); if (post) post.render(TICK); else { const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch; r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); r.render(s, cam); }
+  const all = [r.info.render.calls, r.info.render.triangles]; let live = 0; fx.root.traverse(o => { if (o.visible) live++; }); max += `${T}: ${all[0]}dc ${all[1]}t; `; void live; });
+(window as unknown as { info: string }).info = `build ${buildMs.toFixed(0)} ms; ` + max; (window as unknown as { __ready: boolean }).__ready = true;
+export type { World };

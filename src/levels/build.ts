@@ -74,7 +74,7 @@ export class Track {
   block(x: number, y: number, w: number, h: number, look: Block['look'] = 'default', motion?: Motion) { this.level.blocks.push({ x: r3(x), y: r3(y), w, h, look, ...(motion && { motion }) }); return this; }
   /** Crates on the ground: a pile per entry of `rows` (its height in crates), side by side. */
   crates(x: number, ...rows: number[]) {
-    const s = 1.4, y = this.at(x);
+    const s = 1.4, y = Math.min(this.at(x), this.at(x + s * rows.length)) - 0.03; // sits snugly on a gentle hill
     rows.forEach((n, i) => { for (let j = 0; j < n; j++) this.block(x + i * s, y + j * s, s, s, 'crate'); });
     return this;
   }

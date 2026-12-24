@@ -15,8 +15,8 @@ export interface Bot { think(world: World): Input }
 
 const enum K { Run, Jump, Slide, JumpDive }
 /** Ticks count from the plan's start: act after `d`, hold for `n`; JumpDive also presses Down `m` ticks after the jump. wall: climb walls by itself;
- *  d2: tick of a second, full jump (added when a look-ahead shows that the plan needs one), 0 = none. */
-interface Plan { k: K; d: number; n: number; m: number; wall: boolean; d2: number }
+ *  d2: tick of a second action, a full jump or (s2) a slide, added when a look-ahead shows that the plan needs one; 0 = none. */
+interface Plan { k: K; d: number; n: number; m: number; wall: boolean; d2: number; s2: boolean }
 
 const MAX_H = 170;
 const TRAP_R = 0.95;
@@ -36,11 +36,11 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
   const reach = Math.round(54 + 40 * skill);       // look-ahead, ticks
   const noise = 0.2 + 14 * dumb * dumb;          // judgement error, metres
   const sloppy = 13 * Math.max(0, dumb - 0.06);   // timing error, ticks
-  const lapse = 0.55 * Math.max(0, dumb - 0.12);     // chance that a look sees nothing
-  const kick = dumb * 0.32;                        // s spent clinging to a wall before the next kick
+  const lapse = 0.47 * Math.max(0, dumb - 0.12);     // chance that a look sees nothing
+  const kick = dumb * 0.22;                        // s spent clinging to a wall before the next kick
 
   // ── state ──
-  const run: Plan = { k: K.Run, d: 0, n: 0, m: 0, wall: true, d2: 0 };
+  const run: Plan = { k: K.Run, d: 0, n: 0, m: 0, wall: true, d2: 0, s2: false };
   let plan = run, planTick = -1;                   // the plan in force and when it began
   let repairs = 0, next: Plan = run, kept: Plan | null = null;                            // ready to take over at commitTick
   let commitTick = -1, wakeTick = 0;
@@ -59,7 +59,7 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
       o.up = t >= p.d && t < p.d + p.n;
       if (p.k === K.JumpDive && t >= p.d + p.m) { o.up = false; o.down = t < p.d + p.m + 8; }
     }
-    if (p.d2 && t >= p.d2) { o.down = false; o.up = t < p.d2 + 26; }
+    if (p.d2 && t >= p.d2) { o.down = p.s2 && t < p.d2 + 40; o.up = !p.s2 && t < p.d2 + 26; }
     // Up against a wall in the air: keep kicking.
     if (p.wall && !o.down && !r.grounded && r.wallT > 0 && r.wallSide > 0) o.up = !r.prevUp && (kick < 0.05 || (r.mode === 'wall' && r.modeTime >= kick));
   }
@@ -70,8 +70,8 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
   function candidates(r: SimRacer): Plan[] {
     const L: Plan[] = [{ ...run }];
     const j = () => Math.floor(rnd() * 4);
-    const add = (k: K, d: number, n: number, m = 0) => L.push({ k, d, n, m, wall: true, d2: 0 });
-    if (r.wallT > 0 || r.mode === 'wall') L.push({ k: K.Run, d: 0, n: 0, m: 0, wall: false, d2: 0 });
+    const add = (k: K, d: number, n: number, m = 0) => L.push({ k, d, n, m, wall: true, d2: 0, s2: false });
+    if (r.wallT > 0 || r.mode === 'wall') L.push({ k: K.Run, d: 0, n: 0, m: 0, wall: false, d2: 0, s2: false });
     const smart = skill > 0.5;
     if (r.grounded || r.coyote > 0) {
       for (const d of smart ? [0, 5, 10, 16, 23, 31] : [0, 7, 15, 26]) { const q = d ? d + j() : 0; add(K.Jump, q, 26); add(K.Jump, q, 5); }
@@ -83,21 +83,23 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
       for (const d of smart ? [5, 11, 17, 23, 30, 38] : [6, 16, 27]) add(K.Jump, d + j(), 26);
       if (smart) { add(K.Jump, 8 + j(), 5); add(K.Jump, 20 + j(), 5); }
     }
+    if (r.grounded && r.mode === 'wall') return L.filter(p => p.d < 9); // no point in waiting here
     return L;
   }
 
   /** What a plan is worth, in metres. Fills up `steps` with the work done. */
-  let steps = 0, deadline = 0;
+  let steps = 0, deadline = 0, clean = false;
   function rate(world: World, p: Plan): number {
     const level = world.level, g = geom(level), r = work!, pr = probe!;
     copyInto(r, base!);
     pr.level = level; pr.time = baseTime; pr.r = r; pr.dead = pr.finished = false;
     const x0 = r.x, coins0 = r.coins;
-    let bonus = 0, t = 0, end = reach, boxed = r.item !== null || r.roulette > 0, hitAt = -1, lastCoin = -1, xEnd = 0;
+    let bonus = 0, t = 0, end = reach, boxed = r.item !== null || r.roulette > 0, hitAt = -1, lastCoin = -1, xEnd = 0, stood = r.y, fell = false;
     for (; t < end; t++) {
       xs[t] = r.x; ys[t] = r.y; floor[t] = r.grounded || r.wallT > 0 ? 1 : 0; // could have acted here
       drive(p, t, r, inp);
       stepProbe(pr, inp);
+      if (r.grounded) { if (r.y < stood - 3) fell = true; stood = r.y; }
       if (pr.dead || pr.finished) break;
       if (t === reach - 1) { xEnd = r.x; if (!r.grounded) end = Math.min(MAX_H, reach + 55); } // see where a flight ends
       else if (t >= reach && r.grounded) break;
@@ -134,6 +136,8 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
     }
     if (hitAt >= 0) v -= 9;
     if (p.k !== K.Run) v -= 0.35 + (p.k === K.Slide ? 0.25 : 0) + 0.004 * p.d; // no fidgeting
+    if (fell) v -= 5 * high + 1.5; // off the high road
+    clean = p.k === K.Run && !pr.dead && !fell && hitAt < 0 && !(r.mode === 'wall' && r.grounded);
     return v + bonus + gauss() * noise;
   }
 
@@ -147,7 +151,7 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
     cands = candidates(base); ci = 0; bestScore = -Infinity; next = plan; kept = null; repairs = skill > 0.5 ? 5 : 2;
     if (plan.k !== K.Run) { // carry on with what we are doing
       const e = world.tick + soon - planTick;
-      if (e < plan.d + plan.n || e < plan.d2 + 20) cands.push(kept = { k: plan.k, d: plan.d - e, n: plan.n, m: plan.m, wall: plan.wall, d2: plan.d2 ? Math.max(1, plan.d2 - e) : 0 });
+      if (e < plan.d + plan.n || e < plan.d2 + 20) cands.push(kept = { k: plan.k, d: plan.d - e, n: plan.n, m: plan.m, wall: plan.wall, d2: plan.d2 ? Math.max(1, plan.d2 - e) : 0, s2: plan.s2 });
     }
   }
 
@@ -156,14 +160,14 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
     steps = 0;
     while (ci < cands.length && steps < budget) {
       const p = cands[ci++], v = rate(world, p) + (p === kept ? 0.5 : 0);
-      if (v > bestScore) { bestScore = v; next = p; }
+      if (p === cands[0] && clean) bestScore = v + 0.8 + noise * 1.1, next = p; // when nothing is in the way, only a clear gain is worth a move
+      else if (v > bestScore) { bestScore = v; next = p; }
       // Ends badly, but there is time for a jump before it does: try that too.
-      if (deadline > p.d + 6 && !p.d2 && repairs > 0 && v > bestScore - 8) { repairs--; cands.push({ ...p, d2: deadline - Math.floor(rnd() * 5) }, { ...p, d2: Math.max(p.d + 6, deadline - 7 - Math.floor(rnd() * 7)) }); }
+      if (deadline > p.d + 6 && !p.d2 && repairs > 0 && v > bestScore - 8) { repairs--; cands.push({ ...p, d2: deadline - Math.floor(rnd() * 5) }, { ...p, d2: Math.max(p.d + 6, deadline - 7 - Math.floor(rnd() * 7)) }, { ...p, d2: Math.max(p.d + 6, deadline - Math.floor(rnd() * 9)), s2: true }); }
     }
   }
 
   function commit(world: World, stuck: boolean): void {
-    (globalThis as any).DBG?.push(JSON.stringify(next) + bestScore.toFixed(1));
     plan = next; planTick = commitTick; commitTick = -1; cands = [];
     if (plan.k !== K.Run && plan !== kept && plan.d > 1 && sloppy > 0) plan.d = Math.max(0, Math.round(plan.d + gauss() * sloppy));
     wakeTick = world.tick + Math.round(rest * (0.5 + rnd()));
@@ -230,7 +234,7 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
       if (r.mode !== 'hit') {
         if (commitTick >= 0 && now >= commitTick) {
           // Is the world as foreseen? A shove, a swap or a spring means the plan is for another place.
-          if (Math.abs(r.x - baseX) + Math.abs(r.y - baseY) < 1.2) { ponder(world, 400); commit(world, r.grounded && r.vx < 3); }
+          if (Math.abs(r.x - baseX) + Math.abs(r.y - baseY) < 1.2) { ponder(world, 250); commit(world, r.grounded && r.vx < 3); }
           else { commitTick = -1; plan = run; planTick = now; }
         }
         if (commitTick < 0 && now >= wakeTick) {
