@@ -73,7 +73,7 @@ const HATTERS: Record<Exclude<HatId, 'none'>, () => Part[]> = {
     const parts: Part[] = [], A0 = 1.0, red = '#f23b3b', dark = '#c81f2c', white = '#fff8ec';
     const dome = outward(surf((u, v) => { const b = u * PI * 2, seam = pow(abs(sin(b * 3)), 0.25); const q = skull(v * A0, b, 0.022 + 0.045 * (1 - v * v) + 0.006 * seam * min(1, v * 6)); return q; }, 96, 24));
     const d = finishPart(dome, dark, red, 0.12), p = d.attributes.position, c = d.attributes.color, w = new THREE.Color(white); // white front panels
-    for (let i = 0; i < p.count; i += 3) { const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3; if (abs(Math.atan2(x, z)) < PI / 6 * 1.0 + 0.001) for (let k = 0; k < 3; k++) c.setXYZ(i + k, w.r, w.g, w.b); }
+    for (let i = 0; i < p.count; i += 3) { const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3; if (abs(Math.atan2(x / 0.468, (z + 0.01) / 0.392)) < PI / 6) for (let k = 0; k < 3; k++) c.setXYZ(i + k, w.r, w.g, w.b); }
     parts.push(d);
     parts.push(finishPart(tube(Array.from({ length: 36 }, (_, i) => skull(A0, i / 36 * PI * 2, 0.024)), 0.013, 96, 8, true), dark, red, 0.12));
     parts.push(finishPart(put(ball(0.028), 0, 0.048, -0.01, 0, 0, 0, 1, 0.55, 1), dark, red, 0.3));

@@ -154,7 +154,7 @@ export function createUi(host: HTMLElement, H: UiHandlers): Ui {
 
   // ───────── results ─────────
   function results(r: RaceResult[], o: Parameters<UiView['results']>[1]): void {
-    if (screen === 'results') show('none');
+    hud.end(); if (screen === 'results') show('none');
     const s = scr.results, cup = o.mode === 'cup', rows = r.slice().sort((a, b) => a.place - b.place), me = rows.find(x => x.isPlayer) ?? rows[0], box = $(s, '.rrows'); finalCup = cup && o.final;
     const table = rows.slice().sort((a, b) => (b.total ?? 0) - (a.total ?? 0) || a.place - b.place), myEnd = table.indexOf(me) + 1;
     $(s, '.rhead').dataset.p = String(me.place); s.classList.toggle('cup', cup); box.style.setProperty('--n', String(rows.length));

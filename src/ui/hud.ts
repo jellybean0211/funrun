@@ -14,8 +14,8 @@ export class Hud {
   private tags: RacerTag[] = []; private me = 0; private start = 0; private span = 1;
   private place: HTMLElement; private slot: HTMLElement; private strip: HTMLElement; private reel: HTMLElement; private fishN: HTMLElement; private fishBox: HTMLElement; private bar: HTMLElement; private fill: HTMLElement;
   private time: Text[] = []; private pins: HTMLElement[] = []; private pinX: number[] = []; private barW = 0; private lastFill = -1;
-  private toasts: HTMLElement; private big: HTMLElement; private band: HTMLElement; private warn: HTMLElement; private warnIcon: HTMLElement[]; private edge: Record<'hit' | 'star' | 'boost', HTMLElement>; private chips: Record<'bubble' | 'star' | 'storm', { el: HTMLElement; bar: HTMLElement; k: number }>;
-  private shownPlace = 0; private wantPlace = 0; private placeWait = 0; private shownFish = -1; private shownTime = ''; private slotState = ''; private warnState = ''; private starOn = false; private boostOn = false; private stretch = false; private done = false; private timers: number[] = [];
+  private toasts: HTMLElement; private msg: HTMLElement; private band: HTMLElement; private warn: HTMLElement; private warnIcon: HTMLElement[]; private edge: Record<'hit' | 'star' | 'boost', HTMLElement>; private chips: Record<'bubble' | 'star' | 'storm', { el: HTMLElement; bar: HTMLElement; k: number }>;
+  private shownPlace = 0; private wantPlace = 0; private placeWait = 0; private shownFish = -1; private shownTime = ''; private slotState = ''; private warnState = ''; private starOn = false; private boostOn = false; private stretch = false; private done = false; private ended = false; private timers: number[] = [];
   private pads: HTMLElement; private held: Input = { up: false, down: false, use: false };
 
   constructor(private d: HudDeps) {
@@ -23,8 +23,8 @@ export class Hud {
     const chip = (id: ItemId) => `<div class="chip" data-chip="${id}">${item(id)}<div class="chipbar"><i></i></div></div>`;
     this.root = el(`<section class="hud" aria-label="Race display">
       <div class="edge e-star"></div><div class="edge e-boost"></div><div class="edge e-hit"></div>
-      <div class="h-tl"><div class="place" data-p="1">${ol('1', 'num')}${ol('st', 'ord')}</div><div class="h-stats"><div class="fishbox"><span class="fi">${icon('fish')}</span>${ol('0', 'fn')}<div class="scales">${'<i></i>'.repeat(MAX_COINS)}</div></div></div></div>
-      <div class="h-top"><div class="bar"><div class="rail"><div class="fill"></div></div><span class="goal">${icon('flag')}</span><div class="pins"></div></div><div class="chips">${chip('bubble')}${chip('star')}${chip('storm')}</div><div class="toasts"></div></div>
+      <div class="h-tl"><div class="place" data-p="1">${ol('1', 'num')}${ol('st', 'ord')}</div><div class="h-stats"><div class="fishbox"><span class="fi">${icon('fish')}</span>${ol('0', 'fn')}<div class="scales">${'<i></i>'.repeat(MAX_COINS)}</div></div><div class="chips">${chip('bubble')}${chip('star')}${chip('storm')}</div></div></div>
+      <div class="h-top"><div class="bar"><div class="rail"><div class="fill"></div></div><span class="goal">${icon('flag')}</span><div class="pins"></div></div><div class="toasts"></div></div>
       <div class="h-tr"><div class="timer" role="timer">${'0:00.00'.split('').map(c => `<span class="${/\d/.test(c) ? 'd' : 'p'}">${c}</span>`).join('')}</div><button type="button" class="pausebtn" data-act="pause" aria-label="Pause">${icon('pause')}</button></div>
       <div class="warn" aria-hidden="true"><div class="warnin"><span class="wi">${item('yarn')}${item('mouse')}</span><span class="wx">${icon('warn')}</span></div></div>
       <div class="band"></div><div class="msg"></div>
@@ -33,7 +33,7 @@ export class Hud {
     </section>`);
     const r = this.root;
     this.place = $(r, '.place'); this.slot = $(r, '.slot'); this.strip = $(r, '.strip'); this.reel = $(r, '.reel'); this.fishBox = $(r, '.fishbox'); this.fishN = $(r, '.fn'); this.bar = $(r, '.pins'); this.fill = $(r, '.fill');
-    this.time = $$(r, '.timer span').map(s => s.firstChild as Text); this.toasts = $(r, '.toasts'); this.big = $(r, '.msg'); this.band = $(r, '.band');
+    this.time = $$(r, '.timer span').map(s => s.firstChild as Text); this.toasts = $(r, '.toasts'); this.msg = $(r, '.msg'); this.band = $(r, '.band');
     this.warn = $(r, '.warn'); this.warnIcon = $$(r, '.wi .it'); this.pads = $(r, '.pads');
     this.edge = { hit: $(r, '.e-hit'), star: $(r, '.e-star'), boost: $(r, '.e-boost') };
     const c = (id: string) => { const e = $(r, `[data-chip=${id}]`); return { el: e, bar: $(e, 'i'), k: -1 }; };
@@ -71,8 +71,8 @@ export class Hud {
   begin(tags: RacerTag[], level: Level, title: string, sub: string): void {
     this.tags = tags; this.me = Math.max(0, tags.findIndex(t => t.isPlayer)); this.start = level.startX; this.span = Math.max(1, level.finishX - level.startX);
     this.timers.forEach(clearTimeout); this.timers = []; this.release();
-    this.shownPlace = this.wantPlace = 0; this.shownFish = -1; this.shownTime = ''; this.slotState = ''; this.warnState = ''; this.stretch = this.done = this.starOn = this.boostOn = false; this.lastFill = -1;
-    this.toasts.replaceChildren(); this.big.replaceChildren(); this.band.replaceChildren(); this.warn.className = 'warn'; this.edge.star.classList.remove('on'); this.edge.boost.classList.remove('on'); this.root.classList.remove('done');
+    this.shownPlace = this.wantPlace = 0; this.shownFish = -1; this.shownTime = ''; this.slotState = ''; this.warnState = ''; this.stretch = this.done = this.ended = this.starOn = this.boostOn = false; this.lastFill = -1;
+    this.toasts.replaceChildren(); this.msg.replaceChildren(); this.band.replaceChildren(); this.warn.className = 'warn'; this.edge.star.classList.remove('on'); this.edge.boost.classList.remove('on'); this.root.classList.remove('done', 'off'); this.toastT.forEach(clearTimeout); this.toastT.clear();
     for (const c of Object.values(this.chips)) { c.k = -1; c.el.classList.remove('on'); }
     this.bar.innerHTML = tags.map(t => `<div class="pin${t.isPlayer ? ' me' : ''}" style="--c:${this.d.color(t)}"><div class="pinface">${face(t.look.cat)}</div></div>`).join('');
     this.pins = $$(this.bar, '.pin'); this.pinX = tags.map(() => -99); this.barW = this.bar.clientWidth;
@@ -84,8 +84,15 @@ export class Hud {
   private dropIntro(): void { const b = this.band.querySelector('.intro'); if (b) this.leave(b, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(60%) skewX(-12deg)', opacity: 0 }], 260); }
   private leave(e: Element, k: Keyframe[], ms: number): void { if (e.classList.contains('bye')) return; e.classList.add('bye'); play(e, k, ms, 'cubic-bezier(.5,0,.9,.4)', 'forwards').finished.then(() => e.remove(), () => e.remove()); }
 
+  /** Everything off at once, for the results screen. Late events are ignored until the next begin(). */
+  end(): void {
+    this.ended = this.done = true; this.release(); this.timers.forEach(clearTimeout); this.timers = []; this.toastT.forEach(clearTimeout); this.toastT.clear();
+    this.toasts.replaceChildren(); this.msg.replaceChildren(); this.band.replaceChildren(); this.warnState = ''; this.warn.className = 'warn'; this.starOn = this.boostOn = false; this.edge.star.classList.remove('on'); this.edge.boost.classList.remove('on'); this.root.classList.add('off');
+  }
+
   // ───── every frame ─────
   update(w: World, dt: number): void {
+    if (this.ended) return;
     const p = w.racers[this.me]; if (!p) return;
     // place: hold for a moment so that a neck-and-neck race does not flicker
     if (p.place !== this.wantPlace) { this.wantPlace = p.place; this.placeWait = this.shownPlace ? 0.12 : 0; }
@@ -155,7 +162,7 @@ export class Hud {
   // ───── events ─────
   private name(s: number): string { return this.tags[s]?.name ?? 'A cat'; }
   handle(e: SimEvent): void {
-    const me = this.me;
+    if (this.ended) return; const me = this.me;
     switch (e.t) {
       case 'count': this.dropIntro(); this.count(e.n); break;
       case 'hit': {
@@ -177,28 +184,30 @@ export class Hud {
   }
   private flash(k: 'hit'): void { play(this.edge[k], [{ opacity: .95 }, { opacity: 0 }], 620, 'ease-out'); }
   private count(n: 0 | 1 | 2 | 3): void {
-    this.big.replaceChildren(); const e = el(`<div class="count c${n}">${ol(n ? n : 'GO!', '')}</div>`); this.big.append(e);
+    this.msg.replaceChildren(); const e = el(`<div class="count c${n}">${ol(n ? n : 'GO!', '')}</div>`); this.msg.append(e);
     if (n) play(e, [{ transform: 'scale(2.6) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.88) rotate(3deg)', opacity: 1, offset: .28 }, { transform: 'scale(1)', opacity: 1, offset: .42 }, { transform: 'scale(1)', opacity: 1, offset: .78 }, { transform: 'scale(.5)', opacity: 0 }], 960, 'ease-out', 'forwards');
-    else play(e, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.25) rotate(-4deg)', opacity: 1, offset: .22 }, { transform: 'scale(1)', opacity: 1, offset: .36 }, { transform: 'scale(1.04)', opacity: 1, offset: .74 }, { transform: 'scale(2.2)', opacity: 0 }], 1100, 'ease-out', 'forwards').finished.then(() => e.remove(), () => {});
+    else play(e, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15) rotate(-3deg)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .5 }, { transform: 'scale(1.5)', opacity: 0 }], 500, 'ease-out', 'forwards').finished.then(() => e.remove(), () => {});
   }
+  private toastT = new Map<HTMLElement, number>();
+  /** At most two short messages (one on low screens). A repeat only stays longer; a new one pushes the oldest out at once. */
   private toast(text: string, it: ItemId | null, tone: 'good' | 'bad' | 'info', who: number): void {
+    const live = ([...this.toasts.children] as HTMLElement[]).filter(c => !c.classList.contains('bye')), same = live.find(c => c.dataset.m === text), keep = (t: HTMLElement) => { clearTimeout(this.toastT.get(t)); this.toastT.set(t, window.setTimeout(() => this.drop(t), 1400)); };
+    if (same) { keep(same); play(same, [{ transform: 'scale(1.1)' }, { transform: 'none' }], 260); return; }
+    const max = innerHeight < 480 ? 1 : 2; for (const c of [...this.toasts.children].slice(max - 1) as HTMLElement[]) { clearTimeout(this.toastT.get(c)); this.toastT.delete(c); c.remove(); }
     const tag = this.tags[who], t = el(`<div class="toast ${tone}">${tag ? `<span class="tface" style="--c:${this.d.color(tag)}">${face(tag.look.cat)}</span>` : ''}<span class="tt">${esc(text)}</span>${it ? item(it) : ''}</div>`);
-    this.toasts.prepend(t); play(t, [{ transform: 'translateY(-70%) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], 380);
-    while (this.toasts.children.length > 3) this.toasts.lastElementChild!.remove();
-    const live = [...this.toasts.children].filter(c => !c.classList.contains('bye')); if (live.length > 2) this.drop(live[live.length - 1]);
-    this.later(2300, () => this.drop(t)); this.d.say(text);
+    t.dataset.m = text; this.toasts.prepend(t); play(t, [{ transform: 'translateY(-60%) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], 280); keep(t); this.d.say(text);
   }
-  private drop(t: Element): void { if (t.isConnected) this.leave(t, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], 200); }
+  private drop(t: HTMLElement): void { this.toastT.delete(t); if (t.isConnected) this.leave(t, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], 200); }
   private finalStretch(): void {
     const b = el(`<div class="stretch"><span class="stripes"></span>${ol('Final stretch!')}<span class="stripes"></span></div>`); this.band.append(b);
     play(b, [{ transform: 'translateX(-100%) skewX(-12deg)', opacity: 1 }, { transform: 'translateX(0) skewX(-12deg)', opacity: 1, offset: .2 }, { transform: 'translateX(1%) skewX(-12deg)', opacity: 1, offset: .8 }, { transform: 'translateX(100%) skewX(-12deg)', opacity: 1 }], 2000, 'cubic-bezier(.3,.9,.6,.4)', 'forwards').finished.then(() => b.remove(), () => {});
   }
   private finish(place: number): void {
-    this.done = true; this.release(); this.setPlace(this.wantPlace = place); this.root.classList.add('done'); this.big.replaceChildren(); this.band.replaceChildren();
-    const f = el(`<div class="fin"><div class="finband"><span class="stripes"></span>${ol('Finish!')}<span class="stripes"></span></div><div class="finplace" data-p="${place}">${ol(place, 'num')}${ol(ordinal(place), 'ord')}</div></div>`); this.big.append(f);
+    this.done = true; this.release(); this.setPlace(this.wantPlace = place); this.root.classList.add('done'); this.msg.replaceChildren(); this.band.replaceChildren();
+    const f = el(`<div class="fin"><div class="finband"><span class="stripes"></span>${ol('Finish!')}<span class="stripes"></span></div><div class="finplace" data-p="${place}">${ol(place, 'num')}${ol(ordinal(place), 'ord')}</div></div>`); this.msg.append(f);
     play(f.children[0], [{ transform: 'translateX(-110%) skewX(-12deg)' }, { transform: 'translateX(0) skewX(-12deg)' }], 420, 'cubic-bezier(.2,1.25,.4,1)', 'backwards');
     play(f.children[1], [{ transform: 'scale(3.4) rotate(-20deg)', opacity: 0 }, { transform: 'scale(.86) rotate(4deg)', opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }], 640, 'ease-out', 'backwards', 520);
-    if (place <= 3 && !calm.matches) this.big.prepend(confetti(place === 1 ? 54 : 26));
+    if (place <= 3 && !calm.matches) this.msg.prepend(confetti(place === 1 ? 54 : 26));
     this.d.say(`Finished ${place}${ordinal(place)}`);
   }
 }
