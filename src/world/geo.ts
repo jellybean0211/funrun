@@ -35,7 +35,7 @@ export function M(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, 
 const ID = new THREE.Matrix4();
 
 // bevelled box topology: 24 corners (one per corner and face axis), quads for faces and edges, triangles for corners
-const BB: { sx: number; sy: number; sz: number; ax: number }[] = [], BI: number[] = [];
+const BB: { sx: number; sy: number; sz: number; ax: number }[] = [], BI: number[] = [], BF: number[] = [];
 {
   const id = (sx: number, sy: number, sz: number, ax: number) => ((sx > 0 ? 1 : 0) + (sy > 0 ? 2 : 0) + (sz > 0 ? 4 : 0)) * 3 + ax;
   for (let i = 0; i < 8; i++) for (let ax = 0; ax < 3; ax++) BB.push({ sx: i & 1 ? 1 : -1, sy: i & 2 ? 1 : -1, sz: i & 4 ? 1 : -1, ax });
@@ -47,7 +47,7 @@ const BB: { sx: number; sy: number; sz: number; ax: number }[] = [], BI: number[
   for (const s of [-1, 1]) {
     quad(id(s, -1, -1, 0), id(s, 1, -1, 0), id(s, 1, 1, 0), id(s, -1, 1, 0));
     quad(id(-1, s, -1, 1), id(1, s, -1, 1), id(1, s, 1, 1), id(-1, s, 1, 1));
-    quad(id(-1, -1, s, 2), id(1, -1, s, 2), id(1, 1, s, 2), id(-1, 1, s, 2));
+    quad(id(-1, -1, s, 2), id(1, -1, s, 2), id(1, 1, s, 2), id(-1, 1, s, 2)); BF.push(...BI.slice(-18));
     for (const t of [-1, 1]) {
       quad(id(s, t, -1, 0), id(s, t, 1, 0), id(s, t, 1, 1), id(s, t, -1, 1));
       quad(id(s, -1, t, 0), id(s, 1, t, 0), id(s, 1, t, 2), id(s, -1, t, 2));
@@ -58,6 +58,8 @@ const BB: { sx: number; sy: number; sz: number; ax: number }[] = [], BI: number[
 }
 
 export class Geo {
+  /** Boxes thinner than this get no bevel (12 triangles instead of 44). Set per quality by createTrack. */
+  static thin = .07;
   n = 0; ni = 0;
   p = new Float32Array(3 * 4096); nr = new Float32Array(3 * 4096); t = new Float32Array(2 * 4096); c = new Float32Array(4 * 4096);
   m = new Uint8Array(4 * 4096); l = new Uint8Array(4 * 4096); ix = new Uint32Array(3 * 8192);
@@ -81,7 +83,7 @@ export class Geo {
 
   /** Bevelled box centred on the transform's origin; faces stay flat, the bevel shades as a soft round edge. Texture u runs along the longest side. */
   box(w: number, h: number, d: number, b: number, mt: THREE.Matrix4, s: Sty): this {
-    this.room(24, BI.length); b = Math.min(b, w * .49, h * .49, d * .49);
+    const T = Math.min(w, h, d) < Geo.thin ? BF : BI; this.room(24, T.length); b = T === BF ? 0 : Math.min(b, w * .49, h * .49, d * .49);
     const e = mt.elements, hx = w / 2, hy = h / 2, hz = d / 2, base = this.n, k = 1 / (s.s ?? 4), ou = this.rand(), ov = this.rand();
     const c1 = rgb(s.c), c2 = s.c2 ? rgb(s.c2) : c1, j = 1 + (s.jit ? (this.rand() * 2 - 1) * s.jit : 0), ao = s.ao ?? 1;
     const long = w >= h && w >= d ? 0 : h >= d ? 1 : 2;
@@ -97,7 +99,7 @@ export class Geo {
       this.put(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], nx, ny, nz,
         s.flip ? ou + o * k : ou + o2 * k, s.flip ? ov + o2 * k : ov + o * k, lerp(c1[0], c2[0], g) * j, lerp(c1[1], c2[1], g) * j, lerp(c1[2], c2[2], g) * j, ao, s, s.sway ?? 0);
     }
-    for (let i = 0; i < BI.length; i += 3) { this.ix[this.ni++] = base + BI[i]; this.ix[this.ni++] = base + BI[det < 0 ? i + 2 : i + 1]; this.ix[this.ni++] = base + BI[det < 0 ? i + 1 : i + 2]; }
+    for (let i = 0; i < T.length; i += 3) { this.ix[this.ni++] = base + T[i]; this.ix[this.ni++] = base + T[det < 0 ? i + 2 : i + 1]; this.ix[this.ni++] = base + T[det < 0 ? i + 1 : i + 2]; }
     return this;
   }
 
@@ -143,7 +145,7 @@ export class Geo {
   }
   /** A grid built by grid(); optional per-vertex uv and tint. Only columns i0..i1. */
   addGrid(g: Grid, mt: THREE.Matrix4 | null, s: Sty, uv?: (i: number, j: number) => [number, number], tint?: (i: number, j: number, out: Tint) => void, i0 = 0, i1 = g.nu - 1): this {
-    const { nu, nv, p, n } = g, w = i1 - i0 + 1; this.room(w * nv, (w - 1) * (nv - 1) * 6);
+    const { nv, p, n } = g, w = i1 - i0 + 1; this.room(w * nv, (w - 1) * (nv - 1) * 6);
     const e = (mt ?? ID).elements, base = this.n, k = 1 / (s.s ?? 4), o: Tint = { r: 1, g: 1, b: 1, ao: 1, s }, C = rgb(s.c), C2 = s.c2 ? rgb(s.c2) : null, jj = 1 + (s.jit ? (this.rand() * 2 - 1) * s.jit : 0);
     let y0 = 0, hh = 1; if (C2) { let a = 1e9, b = -1e9; for (let q = 1; q < p.length; q += 3) { a = Math.min(a, p[q]); b = Math.max(b, p[q]); } y0 = a; hh = Math.max(1e-5, b - a); }
     for (let i = i0; i <= i1; i++) for (let j = 0; j < nv; j++) {

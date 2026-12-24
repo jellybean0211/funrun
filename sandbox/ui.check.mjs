@@ -9,7 +9,7 @@ const WAIT = { count: 900, go: 900, results: 2100, win: 2100, cupres: 3300, cupf
 const only = opt('only')?.split(','), sizes = opt('sizes', '844x390,1280x720,390x844').split(','), shot = !a.includes('--noshot'); mkdirSync('.shots/ui', { recursive: true });
 const b = await pw.chromium.launch(); let bad = 0;
 for (const size of sizes) {
-  const [width, height] = size.split('x').map(Number), touch = Math.min(width, height) < 700 && !a.includes('--mouse'), ctx = await b.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch }), p = await ctx.newPage();
+  const [width, height] = size.split('x').map(Number), touch = Math.min(width, height) < 700 && !a.includes('--mouse'), ctx = await b.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: a.includes('--calm') ? 'reduce' : 'no-preference' }), p = await ctx.newPage();
   p.on('pageerror', e => { bad++; console.log('[pageerror]', e.message); }); p.on('console', m => { if (m.type() === 'error') { bad++; console.log('[error]', m.text().slice(0, 300)); } });
   for (const [name, q] of Object.entries(STATES)) {
     if (only && !only.includes(name)) continue;

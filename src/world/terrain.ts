@@ -258,7 +258,7 @@ function neon(c: Ctx, t: Terrain, ti: number): void {
       const y = top - 1.95 - f * flH, k = hash(bx * 3 + f * 17, ti + 1), wx = x + (hash(bx, f) - .5) * .08; if (n > 1 && bx && kind > .86) continue;
       const lit = k < .62, id = lit ? Math.floor(k / .62 * 10) : 10 + Math.floor((k - .62) / .38 * 6), WW = Math.min(1.36, w - .5), WH = 1.5;
       const [u0, v0, u1, v1] = cell(id); g.quad([wx - WW / 2, y - WH / 2, FRONT + .03], [wx + WW / 2, y - WH / 2, FRONT + .03], [wx + WW / 2, y + WH / 2, FRONT + .03], [wx - WW / 2, y + WH / 2, FRONT + .03], { c: '#d5d5d5', l: L.WINDOWS, r: .15, glow: lit ? 1.15 : 0 }, [u0, v0, u1, v1]);
-      const fr: Sty = { c: '#4a3f92', c2: '#8379cf', r: .5 }; for (const q of [-1, 1]) g.box(.12, WH + .2, .16, .03, M(wx + q * (WW / 2 + .04), y, FRONT + .06), fr); g.box(WW + .2, .12, .16, .03, M(wx, y + WH / 2 + .04, FRONT + .06), fr); g.box(.07, WH, .08, .02, M(wx, y, FRONT + .06), fr); g.box(WW, .07, .08, .02, M(wx, y + .1, FRONT + .06), fr);
+      const fr: Sty = { c: '#4a3f92', c2: '#8379cf', r: .5 }; for (const q of [-1, 1]) g.box(.12, WH + .2, .16, .03, M(wx + q * (WW / 2 + .04), y, FRONT + .06), fr); g.box(WW + .2, .12, .16, .03, M(wx, y + WH / 2 + .04, FRONT + .06), fr); g.box(.07, WH, .08, .02, M(wx, y, FRONT + .06), fr); if (!c.lo) g.box(WW, .07, .08, .02, M(wx, y + .1, FRONT + .06), fr);
       g.box(WW + .42, .14, .34, .04, M(wx, y - WH / 2 - .08, FRONT + .14), { c: '#8e84d6', c2: '#c5bdf4', r: .5 });
       if (k < .1 || (k > .3 && k < .36)) for (let i = 0; i < 5; i++) g.add(DOME8, M(wx - .5 + i * .25, y - WH / 2 - .01, FRONT + .2, 0, 0, 0, .14, .17, .11), { c: '#2f8f6a', c2: i % 2 ? '#ff7ac0' : '#6fdc8a', r: .8 });
       else if (k > .9) acUnit(g, wx, y - WH / 2 + .32, FRONT + .3, .85);

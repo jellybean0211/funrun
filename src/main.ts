@@ -212,7 +212,7 @@ async function boot(): Promise<void> {
     get race() { return race; }, get state() { return state; }, get size() { return sizeKey; }, renderer, ui, controls,
     advance(s: number, fps = 60) { for (let i = 0; i < Math.round(s * fps); i++) frame(1 / fps); },
     /** Runs the sim without drawing, then draws once. */
-    ff(s: number) { for (let i = 0; i < s * 60 && race; i++) race.tick(controls.read()); frame(1 / 60); },
+    ff(s: number) { for (let i = 0; i < s * 60 && race; i++) { race.tick(controls.read()); race.fx.update(race.world, 1, 1 / 60, race.rig.cam); } frame(1 / 60); },
   };
   (window as unknown as Record<string, unknown>).__ready = true;
 }

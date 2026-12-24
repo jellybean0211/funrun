@@ -57,7 +57,7 @@ export class Player {
   position(t: number): [number, number] { let h = this.hist[0]; for (const q of this.hist) if (q.t <= t) h = q; return [h.bar, Math.min(3, Math.max(0, Math.floor((t - h.t) / h.beat)))]; }
   pause(at: number): void { if (this.state !== 'play') return; this.resumeAt = this.position(at); this.state = 'paused'; this.fade(0, at, 0.03); this.voices.cutOwner(this, at, 0.04); }
   resume(at: number): void {
-    if (this.state !== 'paused') return; const [bar, b] = this.resumeAt; this.state = 'play'; this.bar = bar; this.ev = 0; this.from = b; this.t0 = at; this.hist.length = 0; this.latch(); this.t0 = at - b * this.beat; this.hist[0].t = this.t0; this.fade(1, at, 0.01); this.drum('C', at, 0.55);
+    if (this.state !== 'paused') return; const [bar, b] = this.resumeAt; this.state = 'play'; this.bar = bar; this.ev = 0; this.from = b; const evs = this.c.bars[bar]; while (this.ev < evs.length && evs[this.ev].b < b - 1e-6) this.ev++; this.hist.length = 0; this.t0 = at - b * this.beat; this.latch(); this.fade(1, at, 0.01); this.drum('C', at, 0.55);
     this.mix.setEcho((this.c.song.echo ?? 0.5) * this.beat);
   }
   fade(v: number, at: number, tau: number): void { this.bus.gain.cancelScheduledValues(at); this.bus.gain.setTargetAtTime(v, at, tau); }

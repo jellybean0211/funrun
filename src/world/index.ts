@@ -23,7 +23,7 @@ export function createTrack(level: Level, quality: Quality): TrackView {
   const c = new Ctx(level, quality), root = new THREE.Group(), tex = textures(level.theme, quality), mat = uberMaterial(tex, level.theme, quality), banner = bannerTexture(level.theme, quality);
   const signMat = toy({ map: banner, roughness: .45, vertexColors: true, ...(level.theme === 'neon' ? { emissive: '#ffffff', emissiveIntensity: .85 } : {}) }); if (level.theme === 'neon') signMat.emissiveMap = banner;
   const pawMat = uberMaterial(tex, level.theme, quality); pawMat.transparent = true;   // drawn after the shells of the item boxes, so the mark stays crisp
-  root.name = 'track'; const movers: Mover[] = [];
+  root.name = 'track'; Geo.thin = quality === 'low' ? .17 : .075; const movers: Mover[] = [];
   buildTerrain(c);
   const solid = (m: Motion | undefined, x: number, w: number, f: (g: Geo) => void) => {
     if (!m) { f(c.g(x)); return; }

@@ -1,7 +1,7 @@
 /** Grass tufts, flowers and bushes: small stamps prepared once per track, then copied into the chunks. */
 import * as THREE from 'three';
 import type { Ctx } from './ctx';
-import { Geo, M, lerp, mixc, type Sty } from './geo';
+import { Geo, M, mixc, type Sty } from './geo';
 
 interface Kit { tufts: Geo[]; flowers: Geo[]; bush: Geo[]; shroom: Geo }
 const kits = new WeakMap<Ctx, Kit>();

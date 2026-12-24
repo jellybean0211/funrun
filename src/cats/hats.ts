@@ -10,7 +10,10 @@ type Col = THREE.ColorRepresentation;
 /** x, y, z, scale, tilt x, tilt z */
 type Fit = [number, number, number, number, number?, number?];
 export type HatFit = { base: Fit } & Partial<Record<HatId, Fit>>;
-const TOP = 1.488;
+const TOP = 1.468;
+/** Detail while modelling: 1, or less for the light version. */
+let D = 1;
+const seg = (n: number, lo = 3) => D === 1 ? n : max(lo, Math.round(n * D)), ring = (n: number) => D === 1 ? n : n >= 24 ? Math.ceil(n * D / 12) * 12 : seg(n, 6);
 const fit = (y = 0, s = 1): HatFit => ({ base: [0, TOP + y, 0, s], party: [0.0, TOP - 0.022 + y, 0.03, s, 0.02, 0.10], crown: [0, TOP - 0.035 + y, 0.02, s, 0.04, 0.05], wizard: [0, TOP - 0.035 + y, 0.01, s, 0.03, 0.05], shades: [0, TOP, 0, 1] });
 export const HAT_FIT: Record<CatId, HatFit> = {
   mochi: fit(), biscuit: fit(0, 1.03), miso: fit(), pepper: fit(), luna: fit(), pumpkin: fit(0, 1.025), oreo: fit(0, 1.01), duchess: fit(-0.006, 0.965),
@@ -27,6 +30,7 @@ const finishPart = (g: THREE.BufferGeometry, lo: Col, hi: Col = lo, gloss = 0): 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 const put = (g: THREE.BufferGeometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => g.applyMatrix4(M.compose(new THREE.Vector3(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
 const surf = (f: (u: number, v: number) => [number, number, number], nu: number, nv: number): THREE.BufferGeometry => {
+  nu = ring(nu); nv = seg(nv, 2);
   const p: number[] = [], ix: number[] = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...f(i / nu, j / nv));
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
@@ -40,14 +44,14 @@ const outward = (g: THREE.BufferGeometry) => { const p = g.attributes.position, 
 /** Turns a sheet so that it faces up (or down). */
 const facing = (g: THREE.BufferGeometry, up: number) => { const n = g.attributes.normal; let y = 0; for (let i = 0; i < n.count; i++) y += n.getY(i); return y * up < 0 ? flip(g) : g; };
 /** Point on the skull: polar angle a from the top, azimuth b (0 = forward), pushed out by off. Relative to the hat origin. */
-const skull = (a: number, b: number, off: number): [number, number, number] => [(0.445 + off) * sin(a) * sin(b), 1.125 - TOP + (0.365 + off) * cos(a), -0.01 + (0.385 + off) * sin(a) * cos(b)];
-const ball = (r: number, n = 20) => new THREE.SphereGeometry(r, n, Math.ceil(n * 0.7));
-const lathe = (pts: [number, number][], n = 36) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p => new THREE.Vector2(...p))).getPoints(pts.length * 3), n);
+const skull = (a: number, b: number, off: number): [number, number, number] => [(0.468 + off) * sin(a) * sin(b), 1.115 - TOP + (0.355 + off) * cos(a), -0.01 + (0.392 + off) * sin(a) * cos(b)];
+const ball = (r: number, n = 20) => { n = seg(n, 6); return new THREE.SphereGeometry(r, n, Math.ceil(n * 0.7)); };
+const lathe = (pts: [number, number][], n = 36) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p => new THREE.Vector2(...p))).getPoints(D === 1 ? pts.length * 3 : pts.length + 1), ring(n));
 const starShape = (r: number, r2 = r * 0.5, n = 5) => { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = PI / 2 + i * PI / n, q = i % 2 ? r2 : r; if (i) s.lineTo(cos(a) * q, sin(a) * q); else s.moveTo(cos(a) * q, sin(a) * q); } s.closePath(); return s; };
-const extr = (s: THREE.Shape, d: number, b: number, seg = 3) => { const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: seg, curveSegments: 20 }); g.translate(0, 0, -d / 2); return g; };
-const tube = (pts: [number, number, number][], r: number, n = 40, m = 10, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), n, r, m, closed);
+const extr = (s: THREE.Shape, d: number, b: number, bv = 3) => { const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: D === 1 ? bv : 1, curveSegments: seg(20, 4) }); g.translate(0, 0, -d / 2); return g; };
+const tube = (pts: [number, number, number][], r: number, n = 40, m = 10, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), seg(n, 5), r, seg(m, 4), closed);
 /** Fluffy ball: a sphere with soft lumps. */
-const pom = (r: number) => { const g = new THREE.IcosahedronGeometry(r, 7), p = g.attributes.position, n = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, d = 1 + 0.055 * (sin(x * 13 + y * 5) * sin(y * 14 + z * 6) * sin(z * 12 + x * 4)) + 0.03 * sin(x * 31) * sin(y * 29) * sin(z * 33); p.setXYZ(i, x * r * d, y * r * d, z * r * d); n.set([x, y, z], i * 3); } g.computeVertexNormals(); const N = g.attributes.normal; void N; const w = weldNormals(g); return w; };
+const pom = (r: number) => { const g = new THREE.IcosahedronGeometry(r, D === 1 ? 7 : 3), p = g.attributes.position, n = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, d = 1 + 0.055 * (sin(x * 13 + y * 5) * sin(y * 14 + z * 6) * sin(z * 12 + x * 4)) + 0.03 * sin(x * 31) * sin(y * 29) * sin(z * 33); p.setXYZ(i, x * r * d, y * r * d, z * r * d); n.set([x, y, z], i * 3); } g.computeVertexNormals(); const N = g.attributes.normal; void N; const w = weldNormals(g); return w; };
 const weldNormals = (g: THREE.BufferGeometry) => { const p = g.attributes.position, n = g.attributes.normal, m = new Map<string, number[]>(); for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; (m.get(k) ?? m.set(k, []).get(k)!).push(i); } for (const a of m.values()) { let x = 0, y = 0, z = 0; for (const i of a) { x += n.getX(i); y += n.getY(i); z += n.getZ(i); } const l = Math.hypot(x, y, z) || 1; for (const i of a) n.setXYZ(i, x / l, y / l, z / l); } return g; };
 
 type Part = THREE.BufferGeometry;
@@ -61,7 +65,7 @@ const HATTERS: Record<Exclude<HatId, 'none'>, () => Part[]> = {
       const tl = new THREE.Shape(); tl.moveTo(-0.022, 0); tl.quadraticCurveTo(-0.045, -0.09, -0.052, -0.165); tl.lineTo(-0.004, -0.13); tl.lineTo(0.048, -0.165); tl.quadraticCurveTo(0.04, -0.08, 0.022, 0); tl.closePath();
       o.push(finishPart(put(extr(tl, 0.012, 0.008), s * 0.035, -0.015, -0.012, -0.12, s * 0.2, s * 0.52), deep, red, 0.3));
     }
-    o.push(finishPart(put(rbox(0.075, 0.088, 0.075, 0.032, 5), 0, 0, 0.012), red, lite, 0.35));
+    o.push(finishPart(put(rbox(0.075, 0.088, 0.075, 0.032, seg(5, 2)), 0, 0, 0.012), red, lite, 0.35));
     for (const g of o) parts.push(put(g, -0.165, 0.045, 0.125, -0.42, -0.42, 0.42, 1.06));
     return parts;
   },
@@ -82,9 +86,9 @@ const HATTERS: Record<Exclude<HatId, 'none'>, () => Part[]> = {
   },
   beanie() {
     const parts: Part[] = [], A0 = 1.02, n = 34, teal = '#1fb8b4', dk = '#0f8d93', cream = '#fff3dc';
-    const rib = (b: number) => pow(abs(sin(b * n / 2)), 0.6);
-    const K = 24, dome = finishPart(outward(surf((u, v) => { const b = u * PI * 2; return skull(v * A0, b, 0.022 + 0.085 * pow(1 - v * v, 0.9) + 0.011 * rib(b) * min(1, v * 3)); }, n * 4, K)), teal, teal, 0), p = dome.attributes.position, c = dome.attributes.color, dc = new THREE.Color(dk), t = new THREE.Color();
-    for (let i = 0; i < p.count; i++) { const row = Math.floor(Math.floor(i / 6) / (n * 4)), b = Math.atan2(p.getX(i), p.getZ(i)); t.set(row >= 12 && row < 16 ? cream : row === 10 || row === 17 ? '#ff8f5a' : teal); t.lerp(dc, (1 - (0.55 + 0.45 * rib(b))) * (row >= 12 && row < 16 ? 0.25 : 0.9)); c.setXYZ(i, t.r, t.g, t.b); }
+    const rib = (b: number) => D === 1 ? pow(abs(sin(b * n / 2)), 0.6) : 0.8;
+    const K = 24, cols = ring(n * 4), rows = seg(K, 2), dome = finishPart(outward(surf((u, v) => { const b = u * PI * 2; return skull(v * A0, b, 0.022 + 0.085 * pow(1 - v * v, 0.9) + 0.011 * rib(b) * min(1, v * 3)); }, n * 4, K)), teal, teal, 0), p = dome.attributes.position, c = dome.attributes.color, dc = new THREE.Color(dk), t = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const row = (Math.floor(Math.floor(i / 6) / cols) + 0.5) / rows * K, b = Math.atan2(p.getX(i), p.getZ(i)); t.set(row >= 12 && row < 16 ? cream : (row >= 10 && row < 11.5) || (row >= 16.5 && row < 18) ? '#ff8f5a' : teal); t.lerp(dc, (1 - (0.55 + 0.45 * rib(b))) * (row >= 12 && row < 16 ? 0.25 : 0.9)); c.setXYZ(i, t.r, t.g, t.b); }
     parts.push(dome);
     // the rolled cuff, ribbed
     parts.push(finishPart(outward(surf((u, v) => { const b = u * PI * 2, a = v * PI * 2, k = 0.036 + 0.008 * rib(b), q = skull(A0 - 0.03 + 0.135 * Math.sign(cos(a)) * pow(abs(cos(a)), 0.7), b, 0.020 + k * (0.55 + 0.75 * sin(a) * 0.9)); return q; }, n * 4, 9)), dk, teal, 0));
@@ -96,28 +100,28 @@ const HATTERS: Record<Exclude<HatId, 'none'>, () => Part[]> = {
     const wall = (o: number) => (u: number, v: number): [number, number, number] => { const b = u * PI * 2, y = v * top(b), r = R + o + y * 0.24; return [sin(b) * r, y, cos(b) * r]; };
     parts.push(finishPart(surf((u, v) => wall(0.013)(u, v), 80, 5), deep, lite, 0.85), finishPart(surf((u, v) => wall(-0.011)(1 - u, v), 80, 4), deep, gold, 0.6));
     parts.push(finishPart(tube(Array.from({ length: 120 }, (_, i) => wall(0.001)(i / 120, 1)), 0.0125, 110, 7, true), gold, lite, 0.85));
-    parts.push(finishPart(put(new THREE.TorusGeometry(R + 0.008, 0.021, 10, 44), 0, 0.012, 0, PI / 2), deep, gold, 0.85), finishPart(put(new THREE.TorusGeometry(R + 0.027, 0.0095, 7, 44), 0, 0.055, 0, PI / 2), gold, lite, 0.85));
+    parts.push(finishPart(put(new THREE.TorusGeometry(R + 0.008, 0.021, seg(10, 5), ring(44)), 0, 0.012, 0, PI / 2), deep, gold, 0.85), finishPart(put(new THREE.TorusGeometry(R + 0.027, 0.0095, seg(7, 5), ring(44)), 0, 0.055, 0, PI / 2), gold, lite, 0.85));
     parts.push(finishPart(put(ball(R - 0.004, 24), 0, 0.02, 0, 0, 0, 0, 1, 0.62, 1), '#a3123d', '#f0386a', 0.05));
-    for (let i = 0; i < N; i++) { const b = i / N * PI * 2, [x, y, z] = wall(0.002)(i / N, 1); parts.push(finishPart(put(ball(0.0235, 12), x, y + 0.012, z), deep, lite, 0.95)); const m = b + PI / N * 0, r = R + 0.026; const g = new THREE.OctahedronGeometry(0.024, 2); parts.push(finishPart(put(g, sin(m) * (r + 0.004), 0.082, cos(m) * (r + 0.004), 0, m, 0, 1, 1.15, 0.6), i % 2 ? '#0f8fd8' : '#e01f5a', i % 2 ? '#7fe4ff' : '#ff8fb0', 1)); }
+    for (let i = 0; i < N; i++) { const b = i / N * PI * 2, [x, y, z] = wall(0.002)(i / N, 1); parts.push(finishPart(put(ball(0.0235, 12), x, y + 0.012, z), deep, lite, 0.95)); const m = b + PI / N * 0, r = R + 0.026; const g = new THREE.OctahedronGeometry(0.024, D === 1 ? 2 : 1); parts.push(finishPart(put(g, sin(m) * (r + 0.004), 0.082, cos(m) * (r + 0.004), 0, m, 0, 1, 1.15, 0.6), i % 2 ? '#0f8fd8' : '#e01f5a', i % 2 ? '#7fe4ff' : '#ff8fb0', 1)); }
     return parts;
   },
   flower() {
     const parts: Part[] = [], W = 15, at = (b: number, o: number, a = 0.93) => skull(a + 0.05 * cos(b), b, o);
     parts.push(finishPart(tube(Array.from({ length: 30 }, (_, i) => at(i / 30 * PI * 2, 0.012)), 0.0145, 90, 8, true), '#3f8a34', '#69b545', 0));
-    const daisy = (petal: Col, tip: Col, eye: Col, n: number, r: number, pw: number) => { const o: Part[] = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2; const g = new THREE.SphereGeometry(1, 8, 5); put(g, 0, 0.62 * r, 0, 0, 0, 0, pw * r, 0.52 * r, 0.13 * r); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, p.getZ(k) + 0.30 * p.getY(k) * p.getY(k) / r); g.computeVertexNormals(); const q = finishPart(g, petal, tip, 0.1); o.push(put(q, 0, 0, 0, 0, 0, a)); } o.push(finishPart(put(ball(0.36 * r, 14), 0, 0, 0.05 * r, 0, 0, 0, 1, 1, 0.62), eye, eye, 0.1)); return o; };
+    const daisy = (petal: Col, tip: Col, eye: Col, n: number, r: number, pw: number) => { const o: Part[] = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2; const g = new THREE.SphereGeometry(1, seg(8, 5), seg(5, 3)); put(g, 0, 0.62 * r, 0, 0, 0, 0, pw * r, 0.52 * r, 0.13 * r); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, p.getZ(k) + 0.30 * p.getY(k) * p.getY(k) / r); g.computeVertexNormals(); const q = finishPart(g, petal, tip, 0.1); o.push(put(q, 0, 0, 0, 0, 0, a)); } o.push(finishPart(put(ball(0.36 * r, 14), 0, 0, 0.05 * r, 0, 0, 0, 1, 1, 0.62), eye, eye, 0.1)); return o; };
     const v = new THREE.Vector3(), c0 = new THREE.Vector3(0, 1.0 - TOP, -0.01);
     for (let i = 0; i < W; i++) {
       const b = i / W * PI * 2 + 0.0, k = i % 3, [x, y, z] = at(b, 0.024); v.set(x, y, z).sub(c0).normalize(); const ry = Math.atan2(v.x, v.z), rx = -Math.asin(v.y);
       const fl = k === 0 ? daisy('#fff2f2', '#ffffff', '#ffc21f', 10, 0.082, 0.24) : k === 1 ? daisy('#ff7fa6', '#ffb3c8', '#fff0a8', 5, 0.056, 0.44) : daisy('#ffc93c', '#ffe88a', '#ff8a3a', 6, 0.050, 0.38);
       for (const g of fl) parts.push(put(g, x, y, z, rx, ry, i * 1.3));
-      const lb = b + 0.2, [lx, ly, lz] = at(lb, 0.018, i % 2 ? 0.865 : 1.0); const leaf = new THREE.SphereGeometry(1, 10, 6); put(leaf, 0, 0, 0, 0, 0, 0, 0.022, 0.050, 0.008); v.set(lx, ly, lz).sub(c0).normalize(); parts.push(put(finishPart(leaf, '#3f9a3a', '#8fd05a', 0.1), lx, ly, lz, -Math.asin(v.y), Math.atan2(v.x, v.z), i % 2 ? 0.7 : 2.3));
+      const lb = b + 0.2, [lx, ly, lz] = at(lb, 0.018, i % 2 ? 0.865 : 1.0); const leaf = new THREE.SphereGeometry(1, seg(10, 5), seg(6, 3)); put(leaf, 0, 0, 0, 0, 0, 0, 0.022, 0.050, 0.008); v.set(lx, ly, lz).sub(c0).normalize(); parts.push(put(finishPart(leaf, '#3f9a3a', '#8fd05a', 0.1), lx, ly, lz, -Math.asin(v.y), Math.atan2(v.x, v.z), i % 2 ? 0.7 : 2.3));
     }
     return parts;
   },
   party() {
     const parts: Part[] = [], h = 0.36, R = 0.148, cols = ['#2fc4e8', '#ff5f8f', '#ffd23f', '#7ddc5a'];
-    const g = surf((u, v) => { const b = u * PI * 2, r = R * (1 - v) + 0.012 * sin(v * PI) + 0.010 * v; return [sin(-b) * r * -1, v * h, cos(b) * r]; }, 64, 36), d = finishPart(g, '#ffffff', '#ffffff', 0.4), p = d.attributes.position, c = d.attributes.color, t = new THREE.Color();
-    for (let i = 0; i < p.count; i += 3) { const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3, s = (Math.atan2(x, z) / (PI * 2) + 1 + y * 2.6) * 4; t.set(cols[Math.floor(s) % 4]); for (let k = 0; k < 3; k++) c.setXYZ(i + k, t.r, t.g, t.b); }
+    const g = surf((u, v) => { const b = (u - v * h * 2.6) * PI * 2, r = R * (1 - v) + 0.012 * sin(v * PI) + 0.010 * v; return [sin(-b) * r * -1, v * h, cos(b) * r]; }, 64, 36), d = finishPart(g, '#ffffff', '#ffffff', 0.4), p = d.attributes.position, c = d.attributes.color, t = new THREE.Color();
+    for (let i = 0; i < p.count; i += 3) { const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3, s = (Math.atan2(x, z) / (PI * 2) + 2 + y * 2.6) * 4; t.set(cols[Math.floor(s) % 4]); for (let k = 0; k < 3; k++) c.setXYZ(i + k, t.r, t.g, t.b); }
     parts.push(d);
     // ruffle
     const ruf = (dy: number) => surf((u, v) => { const b = u * PI * 2, w = sin(b * 12), r = R - 0.014 + 0.062 * v; return [sin(b) * r, dy + 0.012 + 0.020 * w * v - 0.030 * v * v, cos(b) * r]; }, 96, 4);
@@ -136,46 +140,46 @@ const HATTERS: Record<Exclude<HatId, 'none'>, () => Part[]> = {
     const [r, y, z, x] = prof(1); void r; parts.push(finishPart(put(extr(starShape(0.045, 0.023), 0.012, 0.009), -x * 0.55, y - 0.02, z - 0.035, 0, 0.5, 0.3), '#ffc21f', '#fff0a0', 0.8)); return parts;
   },
   shades() {
-    const parts: Part[] = [], ey = 1.052 - TOP, black = '#1d1b2c', lite = '#4a4668';
+    const parts: Part[] = [], ey = 1.030 - TOP, black = '#1d1b2c', lite = '#4a4668';
     for (const s of [1, -1]) {
       const f = (g: number) => { const w = 0.150 + g, h = 0.112 + g, q = new THREE.Shape(), r = 0.060 + g * 0.6; // soft wayfarer: wider on top, winged outside
         const X = (x: number) => x * s; q.moveTo(X(-w + r), h); q.lineTo(X(w - r * 0.3), h + 0.022); q.quadraticCurveTo(X(w + 0.022), h + 0.018, X(w + 0.006), h - r * 0.7); q.lineTo(X(w - 0.022), -h + r * 1.3); q.quadraticCurveTo(X(w - 0.036), -h, X(w - 0.036 - r * 1.2), -h); q.lineTo(X(-w + r * 1.25), -h); q.quadraticCurveTo(X(-w + 0.012), -h, X(-w + 0.004), -h + r * 1.2); q.lineTo(X(-w - 0.002), h - r * 0.7); q.quadraticCurveTo(X(-w), h, X(-w + r), h); return q; };
       const outer = f(0.012); const hp = new THREE.Path(f(-0.012).getPoints(12).reverse()); outer.holes.push(hp);
       const bendIt = (g: THREE.BufferGeometry) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * s; p.setZ(i, p.getZ(i) - 0.9 * max(0, x) * max(0, x)); } g.computeVertexNormals(); return g; };
-      const place = (g: THREE.BufferGeometry) => put(g, s * 0.192, ey + 0.004, 0.448, 0, s * 0.33, 0);
+      const place = (g: THREE.BufferGeometry) => put(g, s * 0.206, ey + 0.004, 0.458, 0, s * 0.33, 0);
       parts.push(place(finishPart(bendIt(extr(outer, 0.026, 0.011)), black, lite, 0.85)));
       const lens = extr(f(-0.010), 0.004, 0.006), L = finishPart(bendIt(lens), '#ff4fa0', '#5a2ee0', 1), p = L.attributes.position, c = L.attributes.color, t = new THREE.Color(), a = new THREE.Color('#ff5c9a'), b = new THREE.Color('#3d2bd0'), m = new THREE.Color('#ff9a4a'), w = new THREE.Color('#ffffff');
       void w; for (let i = 0; i < p.count; i++) { const v = (p.getY(i) + 0.11) / 0.23; t.copy(m).lerp(a, min(1, max(0, v * 2.2))).lerp(b, min(1, max(0, (v - 0.35) * 1.7))); c.setXYZ(i, t.r, t.g, t.b); } parts.push(place(L));
       const gl = (x: number, w2: number, h2: number) => { const q = new THREE.Shape(); q.moveTo(x, h2); q.lineTo(x + w2, h2); q.lineTo(x + w2 - 0.045, -h2); q.lineTo(x - 0.045, -h2); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.001, bevelEnabled: false }); };
       for (const [x, w2] of [[-0.055, 0.034], [0.0, 0.013]]) { const g = gl(x, w2, 0.062); g.translate(0, 0.012, 0.0095); parts.push(place(finishPart(bendIt(g), '#ffc4e6', '#d9d4ff', 1))); }
-      parts.push(finishPart(tube([[s * 0.335, ey + 0.09, 0.385], [s * 0.42, ey + 0.095, 0.28], [s * 0.462, ey + 0.10, 0.08], [s * 0.455, ey + 0.10, -0.06]], 0.017, 24, 10), black, lite, 0.85));
+      parts.push(finishPart(tube([[s * 0.35, ey + 0.09, 0.392], [s * 0.447, ey + 0.095, 0.28], [s * 0.492, ey + 0.10, 0.08], [s * 0.48, ey + 0.10, -0.06]], 0.017, 24, 10), black, lite, 0.85));
     }
-    parts.push(finishPart(tube([[-0.06, ey + 0.052, 0.478], [0, ey + 0.066, 0.492], [0.06, ey + 0.052, 0.478]], 0.016, 14, 10), black, lite, 0.85)); return parts;
+    parts.push(finishPart(tube([[-0.074, ey + 0.052, 0.484], [0, ey + 0.066, 0.500], [0.074, ey + 0.052, 0.484]], 0.016, 14, 10), black, lite, 0.85)); return parts;
   },
   headphones() {
-    const parts: Part[] = [], y0 = 1.14 - TOP, z0 = -0.105, dark = '#2c2a44', cy = '#24d3e6', white = '#f7f4ff';
-    const arc = (o: number, a: number): [number, number, number] => [(0.455 + o) * sin(a), 1.13 - TOP + (0.392 + o) * cos(a), z0 - 0.055 * cos(a)];
+    const parts: Part[] = [], y0 = 1.125 - TOP, z0 = -0.105, dark = '#2c2a44', cy = '#24d3e6', white = '#f7f4ff';
+    const arc = (o: number, a: number): [number, number, number] => [(0.480 + o) * sin(a), 1.12 - TOP + (0.380 + o) * cos(a), z0 - 0.055 * cos(a)];
     // padded band: a rounded strap over the crown, behind the ears
     const strap = (o: number, wz: number, ty: number, a0: number, n: number) => surf((u, v) => { const a = (v - 0.5) * 2 * a0, b = -u * PI * 2, c = cos(b), s = sin(b), [x, y, z] = arc(o + ty * Math.sign(s) * pow(abs(s), 0.6), a); return [x, y, z + wz * Math.sign(c) * pow(abs(c), 0.6)]; }, 16, n);
     parts.push(finishPart(strap(0.022, 0.043, 0.017, 1.42, 60), '#e3dcf5', white, 0.55), finishPart(strap(0.002, 0.036, 0.015, 0.85, 40), dark, '#4d4a70', 0.05));
     for (const s of [1, -1]) {
       const c = (g: THREE.BufferGeometry) => put(put(g, 0, 0, 0, 0, 0, -PI / 2), s > 0 ? 0 : 0, 0, 0, 0, s > 0 ? 0 : PI, 0), at = (g: THREE.BufferGeometry, x: number) => put(g, s * x, y0, z0 + 0.02, 0, s * 0.10, s * -0.06);
-      parts.push(at(finishPart(c(lathe([[0, 0.0], [0.09, 0.0], [0.134, 0.012], [0.140, 0.032], [0.132, 0.052], [0.09, 0.058], [0, 0.058]])), dark, '#55507c', 0.05), 0.418));
-      parts.push(at(finishPart(c(lathe([[0.03, 0.0], [0.116, 0.0], [0.128, 0.014], [0.127, 0.040], [0.112, 0.058], [0.085, 0.062], [0, 0.063]])), '#d9d0f2', white, 0.7), 0.468));
-      parts.push(at(finishPart(c(put(new THREE.TorusGeometry(0.090, 0.0095, 8, 36), 0, 0.061, 0, PI / 2)), cy, '#8ff6ff', 0.9), 0.468));
+      parts.push(at(finishPart(c(lathe([[0, 0.0], [0.09, 0.0], [0.134, 0.012], [0.140, 0.032], [0.132, 0.052], [0.09, 0.058], [0, 0.058]])), dark, '#55507c', 0.05), 0.444));
+      parts.push(at(finishPart(c(lathe([[0.03, 0.0], [0.116, 0.0], [0.128, 0.014], [0.127, 0.040], [0.112, 0.058], [0.085, 0.062], [0, 0.063]])), '#d9d0f2', white, 0.7), 0.494));
+      parts.push(at(finishPart(c(put(new THREE.TorusGeometry(0.090, 0.0095, seg(8, 5), ring(36)), 0, 0.061, 0, PI / 2)), cy, '#8ff6ff', 0.9), 0.494));
       const paw: Part[] = [finishPart(put(ball(0.030, 14), 0, -0.014, 0, 0, 0, 0, 1.15, 0.9, 0.35), cy, '#7af0fb', 0.8), ...[[-0.038, 0.016], [-0.014, 0.036], [0.014, 0.036], [0.038, 0.016]].map(([x, y]) => finishPart(put(ball(0.0135, 10), x, y, 0, 0, 0, 0, 1, 1.2, 0.5), cy, '#7af0fb', 0.8))];
-      for (const g of paw) parts.push(at(put(g, 0, 0, 0, 0, s * PI / 2, 0), 0.468 + 0.063));
-      parts.push(finishPart(tube([arc(0.022, s * 1.30), arc(0.034, s * 1.42), [s * 0.505, y0 + 0.02, z0 + 0.01]], 0.022, 12, 10), dark, '#55507c', 0.6));
+      for (const g of paw) parts.push(at(put(g, 0, 0, 0, 0, s * PI / 2, 0), 0.494 + 0.063));
+      parts.push(finishPart(tube([arc(0.022, s * 1.30), arc(0.034, s * 1.42), [s * 0.531, y0 + 0.02, z0 + 0.01]], 0.022, 12, 10), dark, '#55507c', 0.6));
     }
     return parts;
   },
 };
 
-const cache = new Map<HatId, THREE.BufferGeometry>();
-/** Shared geometry: do not dispose it. */
-export function hatGeometry(id: HatId): { geometry: THREE.BufferGeometry } | null {
+const cache = new Map<string, THREE.BufferGeometry>();
+/** Shared geometry: do not dispose it. lod 1 is the light version for phones. */
+export function hatGeometry(id: HatId, lod: 0 | 1 = 0): { geometry: THREE.BufferGeometry } | null {
   if (id === 'none') return null;
-  let g = cache.get(id); if (!g) { g = mergeGeometries(HATTERS[id](), false)!; g.computeBoundingSphere(); cache.set(id, g); }
+  let g = cache.get(id + lod); if (!g) { D = lod ? 0.42 : 1; g = mergeGeometries(HATTERS[id](), false)!; D = 1; g.computeBoundingSphere(); cache.set(id + lod, g); }
   return { geometry: g };
 }
 let mat: THREE.MeshStandardMaterial | null = null;

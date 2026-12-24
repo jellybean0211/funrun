@@ -20,6 +20,7 @@ try {
   else {
     if (a.includes('--intro')) { await p.evaluate(() => __game.advance(0.3, 10)); await shot('intro'); }
     let t = 0; await p.evaluate(() => __game.advance(2.8, 10));
-    for (const s of opt('at', '3').split(',').map(Number)) { await p.evaluate(d => { __game.ff(Math.max(0, d - 0.5)); __game.advance(0.5, 20); }, s - t); t = s; await p.waitForTimeout(350); await shot(s); }
+    for (const s of opt('at', '3').split(',').map(Number)) { await p.evaluate(d => { __game.ff(Math.max(0, d - 0.5)); __game.advance(0.5, 20); }, s - t); t = s; await p.waitForTimeout(1500); await shot(s); }
+    if (a.includes('--podium')) { await p.evaluate(() => { for (let i = 0; i < 200 && __game.race.world.phase !== 'over'; i++) __game.ff(1); for (let i = 0; i < 40 && __game.state !== 'podium'; i++) __game.advance(0.2, 10); __game.advance(2, 8); }); await p.waitForTimeout(3000); await shot('podium'); }
   }
 } finally { await b.close(); }

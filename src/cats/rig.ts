@@ -2,9 +2,9 @@
 export interface BoneDef { name: string; parent: string | null; p: [number, number, number] }
 
 const side = (s: 1 | -1, n: 'L' | 'R'): BoneDef[] => [
-  { name: 'ear' + n, parent: 'head', p: [0.27 * s, 1.36, -0.02] },
-  { name: 'tip' + n, parent: 'ear' + n, p: [0.35 * s, 1.55, -0.02] },
-  { name: 'cheek' + n, parent: 'head', p: [0.27 * s, 1.0, 0.08] },
+  { name: 'ear' + n, parent: 'head', p: [0.285 * s, 1.345, -0.02] },
+  { name: 'tip' + n, parent: 'ear' + n, p: [0.36 * s, 1.505, -0.02] },
+  { name: 'cheek' + n, parent: 'head', p: [0.29 * s, 0.98, 0.08] },
   { name: 'arm' + n, parent: 'chest', p: [0.165 * s, 0.665, 0.0] },
   { name: 'fore' + n, parent: 'arm' + n, p: [0.307 * s, 0.61, 0.02] },
   { name: 'hand' + n, parent: 'fore' + n, p: [0.42 * s, 0.558, 0.05] },
@@ -22,9 +22,9 @@ export const BONES: BoneDef[] = [
   { name: 'spine', parent: 'hips', p: [0, 0.48, -0.02] },
   { name: 'chest', parent: 'spine', p: [0, 0.64, -0.01] },
   { name: 'head', parent: 'chest', p: [0, 0.79, 0.0] },
-  { name: 'jaw', parent: 'head', p: [0, 0.96, 0.2] },
+  { name: 'jaw', parent: 'head', p: [0, 0.945, 0.2] },
   { name: 'belly', parent: 'spine', p: [0, 0.42, 0.1] },
-  { name: 'tuft', parent: 'head', p: [0, 1.44, 0.05] },
+  { name: 'tuft', parent: 'head', p: [0, 1.425, 0.05] },
   ...side(1, 'L'), ...side(-1, 'R'),
   ...TAIL.slice(0, 6).map((p, i): BoneDef => ({ name: 'tail' + i, parent: i ? 'tail' + (i - 1) : 'hips', p })),
 ];
@@ -34,6 +34,9 @@ export const BONE: Record<string, number> = Object.fromEntries(BONES.map((b, i) 
 export const ARM_OUT = 0.44;
 
 /** Eye centres in the face plane (x, y), and half sizes. Shared by the mesher, the shaders and the hats. */
-export const EYE = { x: 0.198, y: 1.052, rx: 0.112, ry: 0.142, tilt: 0.1 };
-export const NOSE_Y = 0.985;
+export const EYE = { x: 0.214, y: 1.028, rx: 0.115, ry: 0.142, tilt: 0.1 };
+export const NOSE_Y = 0.968;
 export const HEAD_C: [number, number, number] = [0, 1.1, 0];
+
+/** Kitten proportions, applied by the runtime skeleton on top of the baked mesh: a bigger head on a short, squat body. */
+export const KIT = { head: 1.14, hipDrop: 0.045, spine: 0.80, chest: 0.80, neck: 0.80, leg: 0.80, hand: 1.14, foot: 1.06, wide: 1.05 };

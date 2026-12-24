@@ -71,8 +71,18 @@ async function transitions(id: MusicId, sec: number, script: [number, (c: Core) 
   for (let i = 1; i / 30 < sec; i++) void ctx.suspend(Math.floor(i / 30 / q) * q).then(() => { while (j < script.length && script[j][0] <= ctx.currentTime) script[j++][1](k); k.tick(); void ctx.resume(); }); k.tick(); return pack(await ctx.startRendering());
 }
 const demo = () => transitions('meadow', 26, [[4, c => c.setStar(true)], [9.5, c => c.setStar(false)], [14, c => c.setIntensity(1)], [20, c => c.duck(true)], [23, c => c.duck(false)]]);
+/** Finish, jingle, song returns quietly, results. */
+const ending = (place: number) => transitions('harbor', 16, [[4, c => c.handle({ t: 'finish', slot: 0, place, time: 60 }, fake(), 0)], [11, c => c.music('results')]]);
+/** Real-time check of the public API in this page. */
+async function liveTest(): Promise<unknown> {
+  const v = createAudio(), w = fake(), log: unknown[] = []; v.handle({ t: 'jump', slot: 0, x: 0, y: 0, wall: false }, w, 0); v.update(w, 0.016); v.setStar(true); v.setStar(false); v.setIntensity(0); v.duck(false); v.ui('ok'); v.setVolumes(0.8, 0.9); v.music('menu');
+  await new Promise(r => setTimeout(r, 1500)); const N = window.AudioContext, made: AudioContext[] = []; window.AudioContext = class extends N { constructor(o?: AudioContextOptions) { super(o); made.push(this); } }; v.unlock(); v.ui('ok'); v.unlock(); window.AudioContext = N;
+  const t0 = performance.now(); let long = 0, last = t0; const iv = setInterval(() => { const n = performance.now(); long = Math.max(long, n - last); last = n; }, 4);
+  for (let i = 0; i < 24; i++) { await new Promise(r => setTimeout(r, 250)); const d = (v as unknown as { debug(): unknown }).debug(); if (i % 4 === 3) log.push([Math.round(performance.now() - t0), made[0].state, d]); if (i === 14) v.music('neon'); if (i > 8) { v.update(w, 0.25); v.handle({ t: 'jump', slot: i % 4, x: 0, y: 0, wall: false }, w, 0); v.handle({ t: 'coin', slot: 0, x: 0, y: 0, index: 0 }, w, 0); } }
+  clearInterval(iv); return { contexts: made.length, longestTimerGap: Math.round(long), log };
+}
 /** Sizes and render cost of everything. */
 function cost(): unknown { const out: Record<string, [number, number]> = {}; for (const id of Object.keys(SONGS)) { const c = new Core(new OfflineAudioContext(2, 128, SR)), t = performance.now(); for (const k of songKeys(id)) c.bank.now(k); out[id] = [Math.round(performance.now() - t), +(c.bank.bytes / 1e6).toFixed(1)]; } const c = new Core(new OfflineAudioContext(2, 128, SR)); const t = performance.now(), slow: [string, number][] = []; for (const n of Object.keys(SFX)) { const a = performance.now(); SFX[n].v.forEach((_, i) => c.bank.now(`s:${n}#${i}`)); slow.push([n, Math.round(performance.now() - a)]); } for (const n of Object.keys(LOOPS)) { const a = performance.now(); c.bank.now('l:' + n); slow.push(['l:' + n, Math.round(performance.now() - a)]); } out.sfx = [Math.round(performance.now() - t), +(c.bank.bytes / 1e6).toFixed(1)]; return { out, slow: slow.sort((a, b) => b[1] - a[1]).slice(0, 12) }; }
 const w = window as unknown as Record<string, unknown>;
-w.audio = { song, stems, stem, sfx, race, demo, cost, sfxNames: Object.keys(SFX).map(k => [k, SFX[k].v.length]), loopNames: Object.keys(LOOPS), insts: Object.keys(INSTRUMENTS), tracks: (id: string) => compiled(id).trackNames, view, unlockTest: async () => { view.unlock(); view.music('menu'); view.ui('ok'); await new Promise(r => setTimeout(r, 2500)); } };
+w.audio = { song, stems, stem, sfx, race, demo, ending, liveTest, cost, sfxNames: Object.keys(SFX).map(k => [k, SFX[k].v.length]), loopNames: Object.keys(LOOPS), insts: Object.keys(INSTRUMENTS), tracks: (id: string) => compiled(id).trackNames };
 w.__ready = true; void (0 as unknown as SimEvent);

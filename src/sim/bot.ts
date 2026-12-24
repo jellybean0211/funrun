@@ -36,7 +36,7 @@ export function createBot(slot: number, skill: number, seed: number): Bot {
   const reach = Math.round(54 + 40 * skill);       // look-ahead, ticks
   const noise = 0.2 + 21 * dumb ** 3;          // judgement error, metres
   const sloppy = 17 * dumb * dumb;   // timing error, ticks
-  const lapse = 0.6 * dumb * dumb;    // chance that a look sees nothing
+  const lapse = 0.38 * Math.max(0, dumb - 0.12); // chance that a look sees nothing
   const kick = dumb * 0.22;                        // s spent clinging to a wall before the next kick
 
   // ── state ──

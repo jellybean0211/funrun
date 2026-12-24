@@ -126,7 +126,7 @@ const FACEDRAW = /* glsl */`
   if (p.z > 0.12 && p.y > 0.74 && p.y < 1.4) {
     float ax = abs(p.x), sx = sign(p.x);
     // blush
-    vec2 bq = (vec2(ax, p.y) - vec2(0.318, 0.915)) / vec2(0.088, 0.055); col = mix(col, vec3(1.0, 0.33, 0.36), uBlush * 0.62 * exp(-dot(bq, bq) * 1.1));
+    vec2 bq = (vec2(ax, p.y) - vec2(0.338, 0.885)) / vec2(0.092, 0.055); col = mix(col, vec3(1.0, 0.33, 0.36), uBlush * 0.62 * exp(-dot(bq, bq) * 1.1));
     // eyeliner: a dark rim, heavier above, with a small wing
     vec2 eq = vec2(ax - ${f(EYE.x)}, p.y - ${f(EYE.y)}); float ct = cos(${f(EYE.tilt)}), sn = sin(${f(EYE.tilt)}); eq = vec2(eq.x * ct + eq.y * sn, -eq.x * sn + eq.y * ct);
     vec2 en = vec2(eq.x / ${f(EYE.rx)}, eq.y / (${f(EYE.ry)} * (1.0 - 0.06 * eq.y / ${f(EYE.ry)}))); float el = length(en), up = en.y / max(el, 0.001);
@@ -134,7 +134,7 @@ const FACEDRAW = /* glsl */`
     col = mix(col, mix(uLight, col, 0.55), LINERLIGHT * smoothstep(1.55, 1.15, el));
     col = mix(col, uLiner, edge(ln, 0.006));
     // mouth: a "w" under the nose; opens downward with the jaw
-    float y0 = ${f(NOSE_Y - 0.052)}, wd = 0.043 + 0.006 * uMouth.w, sm = uMouth.y, op = uMouth.x;
+    float y0 = ${f(NOSE_Y - 0.050)}, wd = 0.039 + 0.006 * uMouth.w, sm = uMouth.y, op = uMouth.x;
     float arc = y0 - 0.026 * sm * sqrt(max(0.0, 1.0 - pow((ax - wd) / wd, 2.0))) ;
     float lw = max(0.0062, fwidth(p.y) * 0.75);
     vec2 aq = vec2(ax - wd, p.y - y0); aq.y /= mix(0.35, 0.72, sm); float ra = abs(length(aq) - wd * 0.98) * mix(0.6, 0.85, sm); float line = lw - (aq.y < 0.0 ? ra : length(vec2(abs(aq.x) - wd * 0.98, aq.y)));
@@ -167,7 +167,7 @@ export function bodyMaterial(u: CatUniforms, coat: Coat, hi: boolean): THREE.Mes
   float wob = (nz.b - 0.5) + (fz.g - 0.5) * 0.35, limb = vZone.y, tail = vZone.z, moon = 0.0, mouthIn = 0.0; vec3 col = uBase;
   ${COATS_GLSL[pat]}
   // inner ears, toe beans
-  col = mix(col, uEar, smoothstep(0.3, 0.62, vZone.x));
+  col = mix(col, uEar, smoothstep(0.3, 0.62, vZone.x)); col = mix(col, mix(uLight, uEar, 0.12), smoothstep(0.25, 0.7, vPaw.w));
   if (vPaw.z > 0.05) { vec2 q = vPaw.xy; float b = 0.26 - length((q - vec2(0.0, -0.12)) * vec2(0.95, 1.25)); b = max(b, 0.105 - length((q - vec2(0.0, 0.36)) * vec2(1.0, 0.85))); b = max(b, 0.10 - length((vec2(abs(q.x), q.y) - vec2(0.27, 0.25)) * vec2(1.0, 0.85))); col = mix(col, uPad, edge(b, 0.03) * smoothstep(0.3, 0.6, vPaw.z)); }
   // creases between the toes
   { float c = 1.0; if (limb > 0.9 && p.y < 0.25) { float a = abs(abs(p.x) - 0.152); c = smoothstep(0.0, 0.0075, abs(a - 0.031)) ; c = mix(1.0, c, smoothstep(0.12, 0.165, p.z) * smoothstep(0.105, 0.08, p.y)); }

@@ -7,7 +7,7 @@ import { firstKeys } from './player';
  * Music and sound effects, all computed at run time. Nothing happens before unlock(), which has to come from a user gesture;
  * calls made earlier (music, volumes) are remembered.
  */
-export function createAudio(): AudioView {
+export function createAudio(): AudioView & { debug(): unknown } {
   type W = Window & { webkitAudioContext?: typeof AudioContext };
   let ctx: AudioContext | null = null, core: Core | null = null, bank: Bank | null = null, dead = false, want: MusicId | null = null, vm = 1, vs = 1, seen = 0, inRace = false;
   const wake = () => { if (ctx && ctx.state !== 'running' && !document.hidden) void ctx.resume().catch(() => {}); };
@@ -41,5 +41,7 @@ export function createAudio(): AudioView {
     handle(e, w, lx) { if (ctx?.state === 'running') core!.handle(e, w, lx); },
     update(w, dt) { inRace = !!w; seen = performance.now(); if (ctx?.state === 'running') core!.update(w, dt); },
     ui(k) { core?.ui(k); },
+    /** Voices, memory, render state: for tests and tuning. */
+    debug: () => core?.debug ?? null,
   };
 }

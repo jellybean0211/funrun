@@ -1,7 +1,7 @@
 /** The living cat: a skeleton posed in code, one pose function per mode, cross-faded, then finished with springs. */
 import * as THREE from 'three';
 import type { CatActor, CatLook, CatPose, Quality } from '../core/types';
-import { ARM_OUT, BONE, BONES } from './rig';
+import { ARM_OUT, BONE, BONES, KIT } from './rig';
 import { catGeometry } from './data';
 import { COATS } from './coats';
 import { applyCoat, bodyMaterial, createUniforms, faceMaterial, type CatUniforms } from './material';
@@ -40,7 +40,7 @@ export class Cat implements CatActor {
     this.lod = quality === 'low' ? 1 : 0; this.hi = quality === 'high'; this.seed = Math.random() * 10; this.rnd = this.seed; this.blinkT = 1 + this.seed * 0.3; this.sSize.x = 1; this.sSq.x = 1;
     for (const m of MODES) { this.w[m] = 0; this.t[m] = 0; }
     this.bones = BONES.map(b => { const o = new THREE.Bone(); o.name = b.name; return o; });
-    BONES.forEach((b, i) => { const o = this.bones[i]; if (b.parent) { const q = rest(b.parent); o.position.set(b.p[0] - q[0], b.p[1] - q[1], b.p[2] - q[2]); this.bones[BONE[b.parent]].add(o); } else o.position.set(...b.p); });
+    BONES.forEach((b, i) => { const o = this.bones[i]; if (b.parent) { const q = rest(b.parent); const k = b.name === 'spine' ? KIT.spine : b.name === 'chest' ? KIT.chest : b.name === 'head' ? KIT.neck : 1; o.position.set(b.p[0] - q[0], (b.p[1] - q[1]) * k, b.p[2] - q[2]); this.bones[BONE[b.parent]].add(o); } else o.position.set(...b.p); });
     this.skeleton = new THREE.Skeleton(this.bones, inverses);
     this.u = createUniforms();
     const g = catGeometry(look.cat, this.lod), head = this.b('head'), hp = rest('head');
@@ -53,8 +53,9 @@ export class Cat implements CatActor {
     this.turn.position.y = -0.62; this.spinNode.position.y = 0.62; this.spinNode.add(this.turn); this.pop.add(this.spinNode); this.root.add(this.pop); this.root.name = 'cat';
     this.legs = (['L', 'R'] as const).map(n => {
       const v = (s: string) => new THREE.Vector3(...rest(s + n)), hip = v('leg'), kn = v('shin'), ft = v('foot'), v1 = kn.clone().sub(hip), v2 = ft.clone().sub(kn);
-      return { hip: hip.clone().sub(new THREE.Vector3(...rest('hips'))), v1, v2, n1: v1.clone().normalize(), n2: v2.clone().normalize(), foot: ft, a: v1.length(), b: v2.length(), leg: this.b('leg' + n), shin: this.b('shin' + n), ft: this.b('foot' + n) };
+      return { hip: hip.clone().sub(new THREE.Vector3(...rest('hips'))), v1, v2, n1: v1.clone().normalize(), n2: v2.clone().normalize(), foot: ft, a: v1.length() * KIT.leg, b: v2.length() * KIT.leg, leg: this.b('leg' + n), shin: this.b('shin' + n), ft: this.b('foot' + n) };
     });
+    for (const n of ['L', 'R']) { this.b('hand' + n).scale.setScalar(KIT.hand); this.b('foot' + n).scale.setScalar(KIT.foot); }
     this.setLook(look);
   }
   private b(n: string): THREE.Bone { return this.bones[BONE[n]]; }
@@ -68,7 +69,7 @@ export class Cat implements CatActor {
     }
     if (old?.hat !== look.hat || old?.cat !== look.cat) {
       if (this.hat) { this.hatNode.remove(this.hat); this.hat = null; }
-      const h = hatGeometry(look.hat);
+      const h = hatGeometry(look.hat, this.lod);
       if (h) { this.hat = new THREE.Mesh(h.geometry, hatMaterial(this.u)); this.hat.castShadow = true; this.hat.receiveShadow = true; this.hatNode.add(this.hat); this.sHat.v += 6; if (old) this.popV += 1.2; }
     }
   }
@@ -142,10 +143,10 @@ export class Cat implements CatActor {
 
     // torso
     const B = this.bones, hips = B[BONE.hips], hp = BONES[0].p, cx = this.sLean.x;
-    hips.position.set(hp[0] + o.x, hp[1] + o.y, hp[2] + o.z); hips.rotation.set(o.hipX, o.hipY, o.hipZ);
+    hips.position.set(hp[0] + o.x, hp[1] - KIT.hipDrop + o.y, hp[2] + o.z); hips.rotation.set(o.hipX, o.hipY, o.hipZ);
     this.rot('spine', o.spX + cx * 0.4, o.spY, o.spZ); this.rot('chest', o.chX + cx * 0.4, o.chY, o.chZ); const br = 1 + o.breath; B[BONE.chest].scale.set(br, 1, br);
     const belly = B[BONE.belly], bp = BONES[BONE.belly].p, sp = BONES[BONE.spine].p; belly.position.set(bp[0] - sp[0], bp[1] - sp[1] + this.sBelly.x * 0.05, bp[2] - sp[2] - o.flat * 0.09); { const bs = 1 + o.breath * 1.2; belly.scale.set(bs + o.flat * 0.08, bs, bs * (1 - 0.35 * o.flat)); }
-    const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.aim + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.75, 1.2), hw = 1 / sqrt(hs); head.scale.set(hw, hs, hw); }
+    const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.aim + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.75, 1.2), hw = KIT.head / sqrt(hs); head.scale.set(hw, hs * KIT.head, hw); }
     this.rot('jaw', o.mouth * 0.42, 0, 0);
     for (let i = 0; i < 2; i++) { const cb = B[i ? BONE.cheekR : BONE.cheekL], r = BONES[i ? BONE.cheekR : BONE.cheekL].p, hd = BONES[BONE.head].p; cb.position.set(r[0] - hd[0], r[1] - hd[1] + this.sCheek.x * 0.055 + o.cheek * 0.02, r[2] - hd[2]); }
     // ears: back at speed, dragged by the wind, tips last
@@ -157,7 +158,7 @@ export class Cat implements CatActor {
     { const hid = this.look!.hat, tuck = hid === 'none' || hid === 'shades' || hid === 'bow' || hid === 'headphones' || hid === 'flower' ? 1 : 0.12, t = B[BONE.tuft]; this.rot('tuft', this.sEar2.x * -0.5 + cx * -1.2, 0, this.sEar.x * 0.25); t.scale.set(tuck, tuck * (1 + clamp(this.sEar.x, -0.5, 0.5) * 0.3), tuck); t.position.y = BONES[BONE.tuft].p[1] - rest('head')[1] - (tuck < 1 ? 0.04 : 0); }
     // limbs
 this.arm(0, o.aLs, o.aLt, o.aLr, o.aLe, o.aLh); this.arm(1, o.aRs, -o.aRt, -o.aRr, o.aRe, o.aRh);
-    for (let i = 0; i < 4; i++) { const n = i < 2 ? (i ? 'foreR' : 'foreL') : i > 2 ? 'handR' : 'handL', r = BONES[BONE[n]], q = rest(r.parent!), e = 1 + o.aLen; B[BONE[n]].position.set((r.p[0] - q[0]) * e, (r.p[1] - q[1]) * e, (r.p[2] - q[2]) * e); } // arms reach past the big head
+    for (let i = 0; i < 4; i++) { const n = i < 2 ? (i ? 'foreR' : 'foreL') : i > 2 ? 'handR' : 'handL', r = BONES[BONE[n]], q = rest(r.parent!), e = 1.04 + o.aLen * 1.12; B[BONE[n]].position.set((r.p[0] - q[0]) * e, (r.p[1] - q[1]) * e, (r.p[2] - q[2]) * e); } // arms reach past the big head
     const fr = this.rise * cos(o.face); this.leg(this.legs[0], hips, o.fLx, o.fLy + o.fLz * fr, o.fLz, o.fLp - fr * 0.6); this.leg(this.legs[1], hips, -o.fRx, o.fRy + o.fRz * fr, o.fRz, o.fRp - fr * 0.6);
 
     // tail: a travelling wave over the pose, with lag
@@ -193,7 +194,7 @@ this.arm(0, o.aLs, o.aLt, o.aLr, o.aLe, o.aLh); this.arm(1, o.aRs, -o.aRt, -o.aR
     const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), sa = sqrt(max(0, 1 - ca * ca)); pole.set(l.hip.x * 0.8, 0, 1).applyQuaternion(tq2.identity()); pole.addScaledVector(D, -pole.dot(D)).normalize();
     K.copy(H).addScaledVector(D, a * ca).addScaledVector(pole, a * sa); F.copy(H).addScaledVector(D, d);
     A.subVectors(K, H).normalize(); l.leg.quaternion.setFromUnitVectors(l.n1, A); A.subVectors(F, K).normalize(); tq2.setFromUnitVectors(l.n2, A); // shin in hip space
-    l.shin.quaternion.copy(l.leg.quaternion).invert().multiply(tq2); l.shin.position.copy(l.v1).multiplyScalar(st); l.ft.position.copy(l.v2).multiplyScalar(st);
+    l.shin.quaternion.copy(l.leg.quaternion).invert().multiply(tq2); l.shin.position.copy(l.v1).multiplyScalar(st * KIT.leg); l.ft.position.copy(l.v2).multiplyScalar(st * KIT.leg);
     te.set(pitch, 0, 0); tq.setFromEuler(te); l.ft.quaternion.copy(hq).multiply(tq2).invert().multiply(tq);
   }
 }

@@ -177,6 +177,7 @@ function attributes(c: Cat, P: Float64Array, T: Int32Array) {
     });
     Z[i * 4 + 1] = lw ? limb / lw : 0; Z[i * 4 + 2] = tw / Math.max(lw, 1e-6) > 0.02 ? tail / Math.max(tw, 1e-6) * smooth(0, 0.5, tw / lw) : 0;
     Z[i * 4] = c.earInner(x, y, z);
+    PW[i * 4 + 3] = y > 1.2 ? c.fluff(x, y, z) : 0;
     // ambient occlusion: five taps along the normal
     let ao = 0, f = 1; for (const h of [0.02, 0.05, 0.1, 0.17, 0.26]) { ao += f * Math.max(0, h - c.dist(x + nx * h, y + ny * h, z + nz * h)) / h; f *= 0.8; }
     Z[i * 4 + 3] = clamp(1 - ao * 0.34, 0, 1);
@@ -234,7 +235,7 @@ function face(c: Cat, seg: number) {
   }
   // whiskers: three each side, tapered three-sided wires that curve down and back
   for (const s of [1, -1]) for (let w = 0; w < 3; w++) {
-    const x0 = 0.262 - w * 0.012, y0 = 0.918 - w * 0.026, z0 = front(c, x0, y0), base = P.length / 3, L = [0.27, 0.29, 0.25][w], ang = [0.26, 0.05, -0.2][w], M = 7;
+    const x0 = 0.285 - w * 0.012, y0 = 0.898 - w * 0.025, z0 = front(c, x0, y0), base = P.length / 3, L = [0.27, 0.29, 0.25][w], ang = [0.26, 0.05, -0.2][w], M = 7;
     for (let i = 0; i <= M; i++) {
       const t = i / M, r = 0.0058 * (1 - t * 0.88), x = x0 - 0.01 + L * t, y = y0 + L * (Math.sin(ang) * t - 0.13 * t * t + 0.05 * t), z = z0 - 0.012 + 0.02 * t - 0.12 * t * t;
       for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2, ny = Math.cos(a), nz = Math.sin(a); P.push(x * s, y + ny * r, z + nz * r); N.push(0, ny, nz); A.push(t, w / 2, s > 0 ? 3 : 4, t); }

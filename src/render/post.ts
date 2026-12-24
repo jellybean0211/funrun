@@ -161,6 +161,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     },
     setSize(w, h, pr) { setPx(w * pr, h * pr); },
     pulse(kind, strength = 1) { const k = idx[kind]; P[k] = Math.max(P[k], Math.min(1, strength)); },
+    calm() { P.set(0, 0, 0, 0); },
     setSpeed(k) { fin.uniforms.uSpeed.value = Math.min(1, Math.max(0, k)); },
     dispose() { main.dispose(); mips.forEach(m => m.dispose()); far?.forEach(f => f.dispose()); for (const m of [down, up, pre, blur, fin]) m?.dispose(); tri.dispose(); },
   };

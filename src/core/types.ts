@@ -150,7 +150,7 @@ export interface PostLook { exposure: number; bloom: number; bloomThreshold: num
 /** src/env/index.ts exports: createEnv(theme, { quality, renderer, length }): EnvView      (length = level.finishX) */
 
 /** src/render/post.ts exports: createPost(renderer, scene, camera, quality): Post */
-export interface Post { render(dt: number): void; setLook(l: PostLook): void; setSize(w: number, h: number, pixelRatio: number): void; pulse(kind: 'boost' | 'hit' | 'star' | 'storm', strength?: number): void; setSpeed(k: number): void /* 0..1 speed-line / radial-blur amount */; dispose(): void }
+export interface Post { render(dt: number): void; setLook(l: PostLook): void; setSize(w: number, h: number, pixelRatio: number): void; pulse(kind: 'boost' | 'hit' | 'star' | 'storm', strength?: number): void; setSpeed(k: number): void /* 0..1 speed-line / radial-blur amount */; calm(): void /* ends all pulses */; dispose(): void }
 
 /** Particles, item props in flight, shields, trails, shock waves. Reads the world for persistent things and events for bursts. */
 export interface FxView { root: THREE.Object3D; handle(e: SimEvent, world: World): void; update(world: World, alpha: number, dt: number, camera: THREE.PerspectiveCamera): void; dispose(): void }

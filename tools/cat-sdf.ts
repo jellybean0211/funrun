@@ -67,7 +67,7 @@ const lock = (a: V, m: V, b: V, r: number, rTip: number, flat = 1, nrm: V = [0, 
 export interface Cat {
   dist(x: number, y: number, z: number): number;
   prims: Prim[];
-  earInner(x: number, y: number, z: number): number;
+  earInner(x: number, y: number, z: number): number; fluff(x: number, y: number, z: number): number;
   s: Shape;
 }
 
@@ -81,9 +81,9 @@ export function buildCat(partial: Partial<Shape>): Cat {
   // ── torso: a plump pear
   G(0.07, [-0.45, 0.1, -0.42], [0.45, 0.95, 0.42], [
     P('chest', 0.1, ell(0, 0.665, -0.012, 0.19 * s.chest, 0.2, 0.18 * s.chest)),
-    P('spine', 0.14, ell(0, 0.5, 0.0, 0.262 * mix(1, s.belly, 0.7), 0.2, 0.225 * mix(1, s.belly, 0.7)), { blend: 0.11 }),
-    P('belly', 0.12, ell(0, 0.415, 0.045 * s.belly, 0.27 * s.belly, 0.19, 0.225 * s.belly), { blend: 0.09 }),
-    P('hips', 0.12, ell(0, 0.335, -0.035, 0.272 * s.hip, 0.18, 0.225 * s.hip), { blend: 0.1 }),
+    P('spine', 0.14, ell(0, 0.5, 0.0, 0.278 * mix(1, s.belly, 0.7), 0.2, 0.238 * mix(1, s.belly, 0.7)), { blend: 0.11 }),
+    P('belly', 0.12, ell(0, 0.415, 0.045 * s.belly, 0.288 * s.belly, 0.2, 0.242 * s.belly), { blend: 0.09 }),
+    P('hips', 0.12, ell(0, 0.335, -0.035, 0.290 * s.hip, 0.185, 0.24 * s.hip), { blend: 0.1 }),
     ...(s.chestTuft ? [ // a little bib of fur
       P('chest', 0.05, lock([0, 0.7, 0.13], [0, 0.61, 0.2 * s.chest], [0, 0.52 - 0.02 * s.chestTuft, 0.25 * s.chest + 0.02], 0.085 * s.chestTuft, 0.014)),
       ...both((d) => [P('chest', 0.03, lock([0.07 * d, 0.7, 0.12], [0.085 * d, 0.63, 0.185 * s.chest], [0.09 * d, 0.565, 0.222 * s.chest], 0.06 * s.chestTuft, 0.012))]),
@@ -121,7 +121,7 @@ export function buildCat(partial: Partial<Shape>): Cat {
 
   // ── tail: fat, round tipped
   {
-    const r0 = [0.07, 0.074, 0.08, 0.085, 0.086, 0.082, 0.07], fl = s.tailFluff, r = r0.map((v, i) => v * s.tail * mix(1, s.tailTip, i / 6) + fl * [0, 0.012, 0.03, 0.045, 0.05, 0.04, 0.012][i]);
+    const r0 = [0.078, 0.088, 0.1, 0.111, 0.116, 0.112, 0.094], fl = s.tailFluff, r = r0.map((v, i) => v * s.tail * mix(1, s.tailTip, i / 6) + fl * [0, 0.012, 0.03, 0.045, 0.05, 0.04, 0.012][i]);
     const pr: Prim[] = [];
     const cr = (p: number[], i: number, t: number) => { const a = p[max(0, i - 1)], b = p[i], c = p[i + 1], d = p[min(6, i + 2)]; return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); };
     const ys = TAIL.map(v => v[1]), zs = TAIL.map(v => v[2]), SUB = 6;
@@ -133,22 +133,22 @@ export function buildCat(partial: Partial<Shape>): Cat {
       const A = TAIL[i], B = TAIL[i + 1], l = hypot(B[1] - A[1], B[2] - A[2]), uy = (B[1] - A[1]) / l, uz = (B[2] - A[2]) / l, ny = -uz * sgn, nz = uy * sgn; // outward in the yz plane
       pr.push(P('tail' + i, 0.035, lock([0, A[1], A[2]], [0, A[1] + uy * 0.1 - ny * a * 0.7, A[2] + uz * 0.1 - nz * a * 0.7], [0, A[1] + uy * 0.2 - ny * a * 1.25, A[2] + uz * 0.2 - nz * a * 1.25], 0.075, 0.014), { tail: () => (i + 0.7) / 6.6 }));
     }
-    G(0.05, [-0.22, 0.1, -0.85], [0.22, 1.05, -0.1], pr);
+    G(0.05, [-0.27, 0.08, -0.9], [0.27, 1.08, -0.1], pr);
   }
 
   // ── head: a wide steamed bun with full, low cheeks
   const w = s.headW, h = s.headH, D = s.headD, ck = s.cheek, jw = s.jowl, mz = s.muzzle;
   const eyeDip = (x: number, y: number) => { const ex = (abs(x) - EYE.x) / (EYE.rx * 1.25), ey = (y - EYE.y) / (EYE.ry * 1.18); return exp(-Math.pow(ex * ex + ey * ey, 1.6) * 0.9); };
   G(0.03, [-0.75, 0.6, -0.55], [0.75, 1.7, 0.65], [
-    P('head', 0.1, ell(0, 1.125, -0.01, 0.445 * w, 0.365 * h, 0.385 * D), { blend: 0.05 }),
-    P('head', 0.1, ell(0, 0.99, 0.02, 0.42 * w * mix(1, jw, 0.5), 0.245, 0.35 * D), { blend: 0.05 }),
+    P('head', 0.1, ell(0, 1.115, -0.01, 0.468 * w, 0.355 * h, 0.392 * D), { blend: 0.05 }),
+    P('head', 0.1, ell(0, 0.975, 0.02, 0.44 * w * mix(1, jw, 0.5), 0.245, 0.355 * D), { blend: 0.05 }),
     ...both((d, n) => [
-      P('cheek' + n, 0.11, ell(0.275 * d * w, 0.965, 0.115, 0.19 * ck, 0.165 * ck, 0.2 * ck), { blend: 0.14 }),
+      P('cheek' + n, 0.11, ell(0.292 * d * w, 0.955, 0.105, 0.212 * ck, 0.182 * ck, 0.215 * ck), { blend: 0.14 }),
       // cheek fluff: soft little points at the side of the face
       ...(s.cheekTuft ? [
-        ...([[0.33, 1.02, 0.52, 0.965, 0.085], [0.32, 0.95, 0.505, 0.855, 0.09], [0.25, 0.89, 0.40, 0.785, 0.09]] as const).map(([ax, ay, tx, ty, r]) => {
+        ...([[0.36, 0.985, 0.525, 0.925, 0.10], [0.31, 0.90, 0.462, 0.808, 0.10]] as const).map(([ax, ay, tx, ty, r]) => {
           const g = mix(1, ck, 0.5) * w, e = 1 + 0.22 * (s.cheekTuft - 1), X = ax * g, TX = mix(ax, tx, e) * g, TY = mix(ay, ty, e);
-          return P('cheek' + n, 0.045, lock([X * d, ay, 0.0], [mix(X, TX, 0.6) * d, mix(ay, TY, 0.45), 0.005], [TX * d, TY, -0.075], r, 0.018), { blend: 0.12 });
+          return P('cheek' + n, 0.075, lock([X * d, ay, 0.0], [mix(X, TX, 0.6) * d, mix(ay, TY, 0.45), 0.005], [TX * d, TY, -0.045], r, 0.030), { blend: 0.12 });
         }),
       ] : []),
       ...(s.ruff ? [
@@ -158,23 +158,24 @@ export function buildCat(partial: Partial<Shape>): Cat {
         P('head', 0.045, lock([0.12 * d, 0.9, -0.25], [0.17 * d, 0.8, -0.34], [0.2 * d, 0.7, -0.37], 0.1, 0.015), { blend: 0.08 }),
       ] : []),
       // muzzle
-      P('head', 0.055, ell(0.062 * d * mz, 0.934, 0.362 * D, 0.088 * mz, 0.066 * mz, 0.074), { blend: 0.05 }),
+      P('head', 0.055, ell(0.054 * d * mz, 0.917, 0.372 * D, 0.076 * mz, 0.060 * mz, 0.082), { blend: 0.05 }),
     ]),
-    P('head', 0.06, ell(0, 0.985, 0.362 * D, 0.062, 0.05, 0.062), { blend: 0.05 }),
-    P('jaw', 0.05, ell(0, 0.873, 0.335 * D, 0.085 * mz, 0.05, 0.07), { blend: 0.05 }),
+    P('head', 0.06, ell(0, 0.966, 0.368 * D, 0.058, 0.046, 0.066), { blend: 0.05 }),
+    P('jaw', 0.05, ell(0, 0.86, 0.342 * D, 0.076 * mz, 0.048, 0.07), { blend: 0.05 }),
     // a cowlick on the crown: one swoosh and two followers
     ...(s.tuft ? ([[-0.03, 0.06, 0.025, 0.09, 0.082, 0.155, 0.08, 0.085, 0.07], [-0.03, 0.03, -0.035, 0.0, 0.05, 0.03, 0.082, -0.10, 0.058]] as const).map(([x, z, mx, mz, mup, tx, up, tz, r]) => {
-      const y0 = 1.45 * mix(1, h, 0.9);
+      const y0 = 1.436 * mix(1, h, 0.9);
       return P('tuft', 0.035, lock([x, y0, z], [mx, y0 + 0.018 + mup * s.tuft, mz], [tx, y0 + 0.015 + up * s.tuft, tz], r, 0.014), { blend: 0.04 });
     }) : []),
   ], (q, x, y, z) => z > 0 ? q + 0.017 * eyeDip(x, y) * smooth(0.12, 0.28, z) : q);
 
   // ── ears: thick petals with a hollow and a rolled rim
+  const fluff: ((x: number, y: number, z: number) => number)[] = [];
   const earFns: ((x: number, y: number, z: number) => number)[] = [];
   for (const [d, n] of [[1, 'L'], [-1, 'R']] as const) {
-    const bx = (0.262 + s.earSpread) * d * w, by = 1.365 * mix(1, h, 0.8), bz = -0.02, rz = -(0.36 + s.earTilt) * d, ry = 0.1 * d, S = s.ear, H = 0.285 * s.earH * s.ear;
+    const bx = (0.278 + s.earSpread) * d * w, by = 1.345 * mix(1, h, 0.8), bz = -0.02, rz = -(0.36 + s.earTilt) * d, ry = 0.1 * d, S = s.ear, H = 0.258 * mix(1, s.earH, 0.8) * s.ear;
     const cz = cos(rz), sz = sin(rz), cy = cos(ry), sy = sin(ry), flat = 0.46;
-    const outer = cone([0, 0, 0], [0.012 * d, H, 0], 0.168 * S, 0.042), inner = cone([0, 0.02, 0.05 / 0.6], [0.011 * d, H * 0.88, 0.014 / 0.6], 0.124 * S, 0.021);
+    const outer = cone([0, 0, 0], [0.012 * d, H, 0], 0.186 * S, 0.046), inner = cone([0, 0.02, 0.05 / 0.6], [0.011 * d, H * 0.88, 0.014 / 0.6], 0.140 * S, 0.024);
     // into the ear frame: rotate about y (turn out), then about z (tilt); y runs up the ear, z out of the opening; a gentle cup
     const loc = (x: number, y: number, z: number, o: V) => {
       x -= bx; y -= by; z -= bz;
@@ -194,9 +195,14 @@ export function buildCat(partial: Partial<Shape>): Cat {
     earFns.push((x, y, z) => { const a = shell(x, y, z), b = hollow(x, y, z); return smooth(-0.014, 0.006, -b - Math.max(a, -0.05)) * smooth(0.03, 0.0, b); });
     const full = (x: number, y: number, z: number) => smax(shell(x, y, z), -hollow(x, y, z), 0.022);
     const local = (yy: number) => (x: number, y: number, z: number) => { loc(x, y, z, o); return max(full(x, y, z), (yy > 0 ? H * 0.42 - o[1] : o[1] - H * 0.62) * 0.9); };
+    // a little fan of fluff growing up from the inner corner of the ear
+    const wo = (X: number, Y: number, Z: number): V => { const x1 = X * d * S * cz - Y * S * sz, y = X * d * S * sz + Y * S * cz; return [bx + x1 * cy + Z * sy, by + y, bz - x1 * sy + Z * cy]; };
+    const tufts = ([[-0.085, 0.035, -0.082, 0.085, -0.052, 0.150, 0.034], [-0.045, 0.012, -0.030, 0.062, 0.002, 0.115, 0.034], [-0.002, -0.004, 0.020, 0.036, 0.050, 0.078, 0.030]] as const).map(([ax, ay, mx, my, tx, ty, r]) => lock(wo(ax, ay, 0.048), wo(mx, my, 0.066), wo(tx, ty, 0.064), r, 0.0085));
+    fluff.push((x, y, z) => min(tufts[0](x, y, z), tufts[1](x, y, z), tufts[2](x, y, z)));
     G(0.05, [d > 0 ? 0 : -0.75, 1.1, -0.35], [d > 0 ? 0.75 : 0, 1.95, 0.35], [
       { bone: BONE['ear' + n], k: 0.0001, f: full, blend: 0.1 },
       { bone: BONE['tip' + n], k: 0.0001, f: local(1), blend: 0.12 },
+      ...tufts.map(f => P('ear' + n, 0.016, f, { blend: 0.02 })),
     ]);
   }
 
@@ -213,5 +219,5 @@ export function buildCat(partial: Partial<Shape>): Cat {
     }
     return d;
   };
-  return { dist, prims: all, s, earInner: (x, y, z) => max(earFns[0](x, y, z), earFns[1](x, y, z)) };
+  return { dist, prims: all, s, fluff: (x, y, z) => smooth(0.010, 0.001, min(fluff[0](x, y, z), fluff[1](x, y, z))), earInner: (x, y, z) => max(earFns[0](x, y, z), earFns[1](x, y, z)) };
 }

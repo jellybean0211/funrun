@@ -1,5 +1,5 @@
 // Offline renders of the game's audio through headless Chromium (dev server must run on :5173).
-// node tools/audio.mjs songs [ids…] | hot <song> | stems <song> | sfx [names…] | raw <keys…> | race <level> <from> <sec> | demo | cost
+// node tools/audio.mjs songs [ids…] | hot <song> | stems <song> | sfx [names…] | raw <keys…> | race <level> <from> <sec> | demo | ending <place> | cost
 // WAVs go to .shots/audio/; look at them with: python3 tools/audio_analyze.py …
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,6 +24,7 @@ try {
   if (cmd === 'raw') for (const n of a) wav('raw-' + n.replace(/[:@]/g, '_'), await ev(n => window.audio.sfx(n, 0, true), n)); // e.g. d:k i:ep@60
   if (cmd === 'race') { const r = await ev(x => window.audio.race(x[0], x[1], x[2], { sfxOnly: x[3] === 1 }), [Number(a[0]), Number(a[1]), Number(a[2]), a[3] === 'sfx' ? 1 : 0]); wav(`race-${a[0]}-${a[1]}${a[3] ?? ''}`, r.pcm); console.log(JSON.stringify(r.info)); }
   if (cmd === 'demo') wav('demo', await ev(() => window.audio.demo()));
+  if (cmd === 'ending') for (const n of a) wav('ending-' + n, await ev(n => window.audio.ending(n), Number(n)));
   if (cmd === 'cost') console.log(JSON.stringify(await ev(() => window.audio.cost()), null, 1));
   if (cmd === 'eval') console.log(JSON.stringify(await ev(a[0])));
 } finally { await b.close(); }
