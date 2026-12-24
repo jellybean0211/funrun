@@ -77,15 +77,15 @@ function fall(p: P, c: Clock): void {
 /** Penguin slide: flat on the belly, chin on the ground, ears pinned back. */
 function slide(p: P, c: Clock): void {
   const j = sin(c.time * 34) * 0.008, w = sin(c.time * 13);
-  p.hipX = 1.50; p.y = -0.075 + j; p.flat = 1; p.z = -0.42; p.spX = 0.22; p.chX = 0.20; p.headX = -1.70; p.aLen = 0.3; p.headY = -0.66; p.headZ = 0.03 + w * 0.02; p.headS = 0.70;
+  p.hipX = 1.50; p.y = -0.075 + j; p.flat = 1; p.z = -0.42; p.spX = 0.22; p.chX = 0.20; p.headX = -1.70; p.aLen = 0.3; p.headY = -0.66; p.headZ = 0.03 + w * 0.02; p.headS = 0.70; p.sq = 0.9;
   arms(p, -1.75, 0.62, 0.1, -0.3); p.aLr += w * 0.08; p.aRr -= w * 0.08;
   p.fLz = p.fRz = -0.66; p.fLy = 0.045 + w * 0.03; p.fRy = 0.045 - w * 0.03; p.fLp = 2.5; p.fRp = 2.5; p.fLx = p.fRx = 0.07;
   p.earX = -1.25; p.earZ = 0.35; p.tailX = -1.0; p.tailC = -0.33; p.tailW = 14; p.tailA = 0.17; p.tailV = 0.25; p.mouth = 0.42; p.smile = 1; p.wide = 0.7; p.happy = 0.0; p.face = 0.46; p.gx = 0.4; p.tilt = 0.06; p.pupil = 1.05;
 }
 function wall(p: P, c: Clock): void {
   const a = c.time * 17, s = sin(a), slip = clamp(-c.vy / 5, 0, 1);
-  p.z = -0.06; p.y = 0.05; p.hipX = 0.02; p.chX = 0.05; p.headX = -0.22; p.headY = -0.78; p.headZ = -0.12;
-  p.aLs = -2.15 + s * 0.35 * slip; p.aRs = -2.15 - s * 0.35 * slip; p.aLr = p.aRr = 0.15; p.aLe = 0.15; p.aRe = 0.15; p.aLh = p.aRh = 0.75; p.aLen = 0.35;
+  p.z = -0.17; p.y = 0.05; p.hipX = 0.06; p.chX = 0.05; p.headX = -0.22; p.headY = -0.78; p.headZ = -0.12;
+  p.aLs = -2.15 + s * 0.35 * slip; p.aRs = -2.15 - s * 0.35 * slip; p.aLr = p.aRr = 0.15; p.aLe = 0.15; p.aRe = 0.15; p.aLh = p.aRh = 0.75; p.aLen = 0.25;
   p.fLy = 0.20 + s * 0.07 * slip; p.fRy = 0.10 - s * 0.07 * slip; p.fLz = 0.21; p.fRz = 0.21; p.fLp = p.fRp = -1.15; p.fLx = p.fRx = 0.04;
   p.earX = -0.45; p.earZ = 0.18; p.tailX = 0.15; p.tailC = -0.05; p.tailW = 19; p.tailA = 0.34; p.mouth = 0.22 + 0.15 * slip; p.smile = 0.15; p.wide = 0.6; p.face = 0.38; p.gx = 0.1; p.gy = 0.45; p.pupil = 0.78; p.tilt = -0.25; p.sq = 1.02;
 }

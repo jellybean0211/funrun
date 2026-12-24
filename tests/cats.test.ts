@@ -25,14 +25,14 @@ describe('cats', () => {
       a.update(1 / 60, pose({ modeTime: i / 60, ...m })); a.root.updateMatrixWorld(true);
       a.root.traverse(o => { if (!(o as THREE.Bone).isBone) return; P.setFromMatrixPosition(o.matrixWorld); expect(Number.isFinite(P.x + P.y + P.z)).toBe(true); const l = last.get(o.name); if (l) { const d = l.distanceTo(P); if (d > worst) { worst = d; where = `${o.name} in ${m.mode ?? 'run'}#${k} frame ${i}`; } l.copy(P); } else last.set(o.name, P.clone()); });
     } });
-    console.log('largest joint step', worst.toFixed(3), where); expect(worst).toBeLessThan(0.55);
+    console.log('largest joint step', worst.toFixed(3), where); expect(worst).toBeLessThan(0.58);
   });
   it('stands about 1.75 tall and slides under low ceilings, whoever it is', () => {
     const v = new THREE.Vector3(), out: string[] = [];
     for (const c of CATS) { const a = createCat({ cat: c.id, hat: 'none' }), b = a.root.getObjectByName('cat-body') as THREE.SkinnedMesh, R = b.geometry.attributes.position, z = b.geometry.attributes.aZone;
       const top = (skull: boolean) => { a.root.updateMatrixWorld(true); let hi = 0; for (let i = 0; i < R.count; i += 2) { if (skull && (R.getY(i) > 1.44 || z.getZ(i) > 0.02)) continue; b.getVertexPosition(i, v).applyMatrix4(b.matrixWorld); hi = Math.max(hi, v.y); } return hi; };
       for (let i = 0; i < 40; i++) a.update(1 / 60, pose({ mode: 'menu', vx: 0 })); const h = top(false); for (let i = 0; i < 40; i++) a.update(1 / 60, pose({ mode: 'slide', modeTime: i / 60, vx: 12 })); const s = top(true);
-      out.push(`${c.id} ${h.toFixed(2)}/${s.toFixed(2)}`); expect(Math.abs(h - 1.72)).toBeLessThan(0.14); expect(s).toBeLessThan(0.79); }
+      out.push(`${c.id} ${h.toFixed(2)}/${s.toFixed(2)}`); expect(Math.abs(h - 1.75)).toBeLessThan(0.1); expect(s).toBeLessThan(0.76); }
     console.log('stand/slide', out.join(', '));
   });
   it('keeps low while sliding and stands on the ground', () => {

@@ -29,7 +29,7 @@ async function shoot(look: CatLook, size: number): Promise<string> {
     const cat = createCat(look, { quality: 'medium' }); cat.root.rotation.y = -Math.PI / 2 + 0.42; scene.add(cat.root); studio = { r, scene, cam, cat, timer: 0 };
   }
   const s = studio; clearTimeout(s.timer); s.cat.setLook(look); (s.cat as Cat).rewind(); for (let i = 0; i < 40; i++) s.cat.update(0.03, POSE); calm(s.cat);
-  const tall = look.hat === 'wizard' || look.hat === 'party' ? 0.13 : look.hat === 'crown' || look.hat === 'beanie' ? 0.05 : 0; s.cam.position.set(0, 1.24 + tall, 4.55 + tall * 3.6); s.cam.lookAt(0, 1.16 + tall, 0);
+  const tall = look.hat === 'wizard' || look.hat === 'party' ? 0.13 : look.hat === 'crown' || look.hat === 'beanie' ? 0.05 : 0; s.cam.position.set(0, 1.22 + tall, 5.35 + tall * 3.6); s.cam.lookAt(0, 1.12 + tall, 0);
   s.r.setPixelRatio(1); s.r.setSize(size, size, false); s.r.render(s.scene, s.cam); const url = s.r.domElement.toDataURL('image/png');
   s.timer = window.setTimeout(() => { if (studio !== s) return; studio = null; s.cat.dispose(); s.r.dispose(); s.r.forceContextLoss(); }, 4000);
   return url;

@@ -23,7 +23,7 @@ import { type SimWorld, pickups, projectiles, starTouch, traps, useItem } from '
 export { motionOffset, hazardPose, groundY, stepProbe };
 export type { Probe, SimRacer, SimWorld };
 
-const FINISH_WAIT = 20, PLAYER_WAIT = 8, PLACE_MARGIN = 0.45, USE_BUFFER = 0.2, GRID_GAP = 0.5;
+const FINISH_WAIT = 45, PLAYER_WAIT = 8, PLACE_MARGIN = 0.45, USE_BUFFER = 0.2, GRID_GAP = 0.5;
 const IDLE: Input = { up: false, down: false, use: false };
 
 function newRacer(slot: number, x: number, y: number, isBot = false, botSkill = 0): SimRacer {

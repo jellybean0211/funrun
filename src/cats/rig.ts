@@ -40,4 +40,4 @@ export const NOSE_Y = 0.968;
 export const HEAD_C: [number, number, number] = [0, 1.1, 0];
 
 /** Kitten proportions, applied by the runtime skeleton on top of the baked mesh: a bigger head on a short, squat body. */
-export const KIT = { head: 1.17, hipDrop: 0.045, spine: 0.80, chest: 0.80, neck: 0.72, bust: 0.54, leg: 0.80, hand: 1.14, foot: 1.06, wide: 1.05 };
+export const KIT = { all: 1.06, head: 1.17, hipDrop: 0.045, spine: 0.80, chest: 0.80, neck: 0.72, bust: 0.54, leg: 0.80, hand: 1.14, foot: 1.06, wide: 1.05 };

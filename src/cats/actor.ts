@@ -123,7 +123,7 @@ export class Cat implements CatActor {
       let a = vv, b = o.tailY; for (let j = 0; j < 3; j++) { a = this.sTail[j].step(a, h); b = this.sTailY[j].step(b, h); }
       if (mode === 'dead') { this.sSize.x = max(0, this.sSize.x - h * 11); this.sSize.v = 0; } else this.sSize.step(size, h);
     }
-    const s = max(0.001, this.sSize.x), S = clamp(this.sSq.x, 0.62, 1.4) * sq, W = 1 / sqrt(S); this.pop.scale.set(s * W, s * S, s * W); this.root.visible = !(mode === 'dead' && s < 0.02);
+    const s = max(0.001, this.sSize.x) * KIT.all, S = clamp(this.sSq.x, 0.62, 1.4) * sq, W = 1 / sqrt(S); this.pop.scale.set(s * W, s * S, s * W); this.root.visible = !(mode === 'dead' && s < 0.02);
     // whole-body turns that must not be cross-faded: wind down the short way
     if (mode === 'hit') this.spin = o.spin; else { let r = this.spin % (2 * PI); if (r > PI) r -= 2 * PI; if (r < -PI) r += 2 * PI; this.spin = r * exp(-dt * 16); }
     if (mode === 'finish' || mode === 'win') this.yaw = o.spinY; else { let r = this.yaw % (2 * PI); if (r > PI) r -= 2 * PI; if (r < -PI) r += 2 * PI; this.yaw = r * exp(-dt * 12); }
