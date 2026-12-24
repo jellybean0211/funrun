@@ -114,7 +114,7 @@ export class Race {
   private updatePodium(dt: number, aspect: number): void {
     const t = (this.podiumT += dt), c = this.rig.cam, g = this.podium!.position;
     this.order.forEach(slot => { const q = this.poses[slot]; q.modeTime = t; this.cats[slot].update(dt, q); });
-    const a = Math.sin(t * 0.25) * 0.16, land = aspect > 1, d = land ? 19 : Math.max(17, 9.6 / aspect);
+    const a = Math.sin(t * 0.25) * 0.16, land = aspect > 1, d = land ? 19 : Math.max(19, 16.4 / aspect);
     c.fov = 30; c.aspect = aspect; c.position.set(g.x + Math.sin(a) * d, g.y + 2.7, Math.cos(a) * d);
     this.look.set(g.x + (this.podiumSide ? 0.75 : 0), g.y + 1.5, 0); c.lookAt(this.look);
     c.setViewOffset(1000 * aspect, 1000, land ? -this.podiumSide * 262 * aspect : 0, land ? 0 : 290, 1000 * aspect, 1000);
