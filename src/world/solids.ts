@@ -93,7 +93,7 @@ function container(c: Ctx, g: Geo, x: number, y: number, w: number, h: number, s
 }
 /** Little work boat: flat deck exactly on the block's top. */
 function boat(c: Ctx, g: Geo, x: number, y: number, w: number, h: number, seed: number): void {
-  const X = x + w / 2, cs = [['#e2503f', '#ff8468'], ['#1b8d98', '#48c4c4'], ['#e8a428', '#ffd76a']][seed % 3], nx = 22, R = 9, hw = w / 2;
+  const X = x + w / 2, cs = [['#e2503f', '#ff8468'], ['#1b8d98', '#48c4c4'], ['#e8a428', '#ffd76a']][seed % 3], nx = 22, R = 15, hw = w / 2;
   // hull rings along x; section from the keel up to the gunwale on the near side and back
   const gr = grid(nx + 1, R * 2 + 1, (i, j, o) => { const u = i / nx * 2 - 1, v = j / (R * 2) * 2 - 1, e = Math.pow(Math.abs(u), 5), s = Math.abs(v), d = Math.pow(s, .55), full = 1 - .55 * e; o.x = X + u * hw * (.9 + .1 * s) + (u > 0 ? .25 : .12) * s * e; o.y = y + (h - .12) * (Math.pow(s, 1.9) * .92 + .08 * s) + .22 * e * (1 - s); o.z = ZM + .1 + Math.sign(v) * (ZD / 2 + .22) * d * full; }, false);
   g.addGrid(gr, null, { c: cs[0], r: .3, l: L.GRAIN }, undefined, (_i, j, o) => { const s = Math.abs(j / (R * 2) * 2 - 1), a = rgb(s > .82 ? '#fff4e2' : s > .4 ? cs[0] : '#7a2f3a'); o.r = a[0]; o.g = a[1]; o.b = a[2]; o.ao = .6 + .4 * s; });

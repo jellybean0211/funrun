@@ -1,7 +1,7 @@
 /** Pose functions. Angles in radians, lengths in units, model space (cat faces +z). Positive x-rotation leans forward; for a hanging arm it swings it back. */
 import type { CatPose } from '../core/types';
 
-const { sin, cos, abs, min, max, PI, exp, pow } = Math;
+const { sin, cos, abs, min, max, PI, pow } = Math;
 const TAU = PI * 2, clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ss = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const win = (t: number, a: number, b: number, f = 0.3) => ss(a, a + f, t) * (1 - ss(b - f, b, t)); // 0 → 1 → 0 window
@@ -50,14 +50,12 @@ function run(p: P, c: Clock): void {
 
 /** Flat out on all fours. */
 function gallop(p: P, c: Clock): void {
-  const a = TAU * c.phase * 0.95, s = sin(a), co = cos(a), f = 0.5 + 0.5 * s; // s: +1 gathered, −1 stretched
+  const a = TAU * c.phase * 0.95, s = sin(a), co = cos(a); // s: +1 gathered, −1 stretched
   p.hipX = 1.13 + s * 0.12; p.y = 0.07 + co * 0.05; p.z = -0.30 - s * 0.03; p.spX = 0.14 + s * 0.30; p.chX = -0.02 + s * 0.12;
   p.headX = -1.22 - s * 0.34; p.headY = -0.66; p.headZ = 0.04;
-  const l = (o: number) => { const q = a + o; return { sw: sin(q), up: max(0, cos(q)) }; };
   { const q = a; p.aLs = -1.42 - sin(q + PI) * 1.0; p.aRs = -1.42 - sin(q + PI - 0.55) * 1.0; p.aLe = 0.25 + 1.0 * max(0, cos(q)); p.aRe = 0.25 + 1.0 * max(0, cos(q - 0.55)); p.aLr = p.aRr = -0.38; p.aLh = p.aRh = 0.3; }
-  void l;
   for (let i = 0; i < 2; i++) { const q = a - i * 0.5, z = sin(q) * 0.33 - 0.32, y = 0.16 * max(0, cos(q)) + 0.02, pt = 0.7 - sin(q) * 0.8 + 0.7 * max(0, cos(q)); if (i) { p.fRz = z; p.fRy = y; p.fRp = pt; } else { p.fLz = z; p.fLy = y; p.fLp = pt; } }
-  p.earX = -0.7; p.earZ = 0.12; p.tailX = -0.55; p.tailC = -0.17; p.tailW = 20; p.tailA = 0.12; p.tailV = 0.9; p.aLen = 0.35; void f;
+  p.earX = -0.7; p.earZ = 0.12; p.tailX = -0.55; p.tailC = -0.17; p.tailW = 20; p.tailA = 0.12; p.tailV = 0.9; p.aLen = 0.35;
   p.mouth = 0.75; p.smile = 1; p.wide = 0.8; p.face = 0.5; p.gx = 0.4; p.pupil = 1.05; p.tilt = 0.3; p.lidL = p.lidR = 0.04; p.sq = 1 - s * 0.03;
 }
 
@@ -139,5 +137,4 @@ function lose(p: P, c: Clock): void { // sulking on the bottom, with a sigh now 
   arms(p, -0.45, -0.52, 0.55, 0.1); p.aLs -= 0.1; p.fLz = p.fRz = 0.24; p.fLy = p.fRy = 0.03; p.fLp = p.fRp = -1.0; p.fLx = p.fRx = 0.05;
   p.earX = -0.25; p.earZ = 0.62; p.tailX = -0.10; p.tailC = -0.17; p.tailW = 1.3; p.tailA = 0.10; p.tilt = -0.85; p.lidL = p.lidR = 0.20 + 0.25 * sigh; p.smile = -0.5; p.mouth = 0.10 * sigh; p.wide = -0.2; p.gy = -0.45; p.gx = 0.2 * sin(T * 0.5); p.pupil = 1.1; p.cheek = -0.3; p.face = 1.15;
 }
-void exp;
 export const POSES: Record<ModeId, (p: P, c: Clock) => void> = { idle, run, gallop, jump, fall, slide, wall, hit, dead: idle, finish, finishRun, menu, win: win_, lose };

@@ -109,14 +109,14 @@ function decimate(P0: Float64Array, T0: Int32Array, targets: number[], weight: (
       if (shared !== 2) continue;
       const na = new Set<number>(), nb = new Set<number>(); for (const t of adj[a]) for (let i = 0; i < 3; i++) na.add(T[t * 3 + i]); for (const t of adj[b]) for (let i = 0; i < 3; i++) nb.add(T[t * 3 + i]);
       let common = 0; for (const v of na) if (nb.has(v)) common++; if (common !== 4) continue; // a, b and the two opposite vertices
-      let bad = false; const s = [P[a * 3], P[a * 3 + 1], P[a * 3 + 2], P[b * 3], P[b * 3 + 1], P[b * 3 + 2]];
+      let bad = false;
       for (const v of [a, b]) for (const t of adj[v]) {
         if (bad || (adj[a].has(t) && adj[b].has(t))) continue;
         nrm(T[t * 3], T[t * 3 + 1], T[t * 3 + 2], o); const k = v * 3, sx = P[k], sy = P[k + 1], sz = P[k + 2];
         P[k] = e.x; P[k + 1] = e.y; P[k + 2] = e.z; nrm(T[t * 3], T[t * 3 + 1], T[t * 3 + 2], o2); P[k] = sx; P[k + 1] = sy; P[k + 2] = sz;
         if (o[0] * o2[0] + o[1] * o2[1] + o[2] * o2[2] < 0.45 || o2[3] < 1e-9) bad = true;
       }
-      void s; if (bad) continue;
+      if (bad) continue;
       for (const t of [...adj[b]]) {
         if (adj[a].has(t)) { alive[t] = 0; left--; for (let i = 0; i < 3; i++) adj[T[t * 3 + i]].delete(t); }
         else { for (let i = 0; i < 3; i++) if (T[t * 3 + i] === b) T[t * 3 + i] = a; adj[a].add(t); }
@@ -185,8 +185,8 @@ function attributes(c: Cat, P: Float64Array, T: Int32Array) {
     if (y < 0.2 && Math.abs(z) < 0.3) { PW[i * 4] = (x - 0.152 * s) / 0.2; PW[i * 4 + 1] = (z - 0.06) / 0.25; PW[i * 4 + 2] = smooth(0.35, 0.8, -ny) * smooth(0.05, 0.02, y); }
     else if (Z[i * 4 + 1] > 0.35 && y > 0.3) { // palm: turned back and in
       const ca = Math.cos(ARM_OUT), sa = Math.sin(ARM_OUT) * s, u = x - 0.165 * s, v = y - 0.665, X = 0.165 * s + u * ca + v * sa, Y = 0.665 - u * sa + v * ca, mx = nx * ca + ny * sa, my = -nx * sa + ny * ca;
-      const ax = 0.627 * s, ay = -0.779, px = X - 0.375 * s, py = Y - 0.428, pz = z - 0.062, ex = -0.62 * s, ey = -0.5, ez = -0.6, el = Math.hypot(ex, ey, ez);
-      PW[i * 4] = pz * 0.0 + ((px * -ay + py * ax) * 0.0 + pz) / 0.2; PW[i * 4 + 1] = (px * ax + py * ay) / 0.2 * 1.25 - 0.16; PW[i * 4 + 2] = smooth(0.1, 0.6, (mx * -0.779 * s + my * -0.627)); void el; void ez;
+      const ax = 0.627 * s, ay = -0.779, px = X - 0.375 * s, py = Y - 0.428, pz = z - 0.062;
+      PW[i * 4] = pz / 0.2; PW[i * 4 + 1] = (px * ax + py * ay) / 0.2 * 1.25 - 0.16; PW[i * 4 + 2] = smooth(0.1, 0.6, (mx * -0.779 * s + my * -0.627));
     }
   }
   for (let it = 0; it < 2; it++) { const S = Z.slice(); for (let i = 0; i < n; i++) { let m = 0; for (const j of adj[i]) m += S[j * 4]; Z[i * 4] = S[i * 4] * 0.4 + 0.6 * m / adj[i].length; } }

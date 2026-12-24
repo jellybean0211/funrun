@@ -56,7 +56,7 @@ export class Showroom {
     const sway = Math.sin(this.t * 0.3) * 0.05;
     c.position.set(X + Math.sin(sway) * v.d, 1.75, Math.cos(sway) * v.d); c.lookAt(this.look.set(X, 1.18, 0));
     c.setViewOffset(1000 * aspect, 1000, -v.x * 500 * aspect, v.y * 500, 1000 * aspect, 1000); c.updateMatrixWorld();
-    this.pose.modeTime = this.t; this.cat.root.rotation.y = -Math.PI / 2 + 0.55 + this.spin; this.plinth.rotation.y = this.spin;
+    this.pose.modeTime = this.t; this.cat.root.rotation.y = -Math.PI / 2 + 0.28 + this.spin; this.plinth.rotation.y = this.spin;
     this.cat.update(dt, this.pose);
     this.track.update(this.world, 1, dt, X); this.env.update(dt, this.t, this.focus, c);
   }

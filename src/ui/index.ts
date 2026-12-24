@@ -88,7 +88,7 @@ export function createUi(host: HTMLElement, H: UiHandlers): Ui {
     if (s !== 'none' && s !== 'hud') {
       const n = scr[s]; if (s === 'cats') { look = { ...profile.look }; renderCats(); } if (s === 'home') renderHome(); if (s === 'tracks') renderTracks(); if (s === 'settings') { renderSettings(); n.classList.toggle('over', settingsFrom === 'pause'); }
       n.inert = false; n.classList.remove('out'); n.classList.add('on');
-      const act = lastFocus[s], f = (act ? $(n, `[data-act="${act}"]`) : null) ?? $(n, '[data-first]') ?? $(n, 'button'); f?.focus({ preventScroll: true });
+      const act = lastFocus[s], f = (act ? $(n, `[data-act="${act}"]`) : null) ?? $(n, '[data-first]') ?? (s === 'cats' ? $(n, `.${tab.slice(0, 3)}grid [aria-pressed=true]`) : null) ?? $(n, 'button'); f?.focus({ preventScroll: true });
     } else (document.activeElement as HTMLElement | null)?.blur?.();
     H.onScreen(s);
   }

@@ -53,7 +53,7 @@ export function uberMaterial(tex: TexSet, theme: ThemeId, q: Quality): THREE.Mes
 
 /** Boost-pad surface: chevrons that race forward. uv.x = along the pad in units, uv.y = 0..1 across. */
 export function padMaterial(theme: ThemeId): THREE.MeshStandardMaterial {
-  const m = toy({ roughness: .35, color: '#ffffff' }), prev = m.onBeforeCompile;
+  const m = toy({ roughness: .85, color: '#ffffff', rim: 0 }), prev = m.onBeforeCompile;
   const [a, b, c] = theme === 'neon' ? ['#1a0f4a', '#19e3ff', '#d6fbff'] : theme === 'harbor' ? ['#0f7f8e', '#ffc021', '#fff3b0'] : ['#1596c4', '#ffcf1f', '#fff6b8'];
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r); s.uniforms.uT = clock; s.uniforms.uA = { value: new THREE.Color(a) }; s.uniforms.uB = { value: new THREE.Color(b) }; s.uniforms.uC = { value: new THREE.Color(c) };
@@ -63,9 +63,9 @@ export function padMaterial(theme: ThemeId): THREE.MeshStandardMaterial {
         float cy = abs(vP.y - 0.5) * 2.0, q = (vP.x + cy * 0.62) * 1.15 - uT * 3.2, f = fract(q), w = fwidth(q) + 0.001;
         float ch = smoothstep(0.0, w, f) * (1.0 - smoothstep(0.55, 0.55 + w, f)) * smoothstep(0.97, 0.9, cy), core = ch * smoothstep(0.1, 0.5, f);
         diffuseColor.rgb = mix(uA, uB, ch);`)
-      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += ch * mix(uB, uC, core) * (0.75 + 0.55 * core) + uB * 0.06;`);
+      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += ch * mix(uB, uC, core) * (${theme === 'neon' ? '1.25' : '0.55'} + 0.5 * core) + uB * 0.05;`);
   };
-  const key = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => key() + '|pad'; return m;
+  const key = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => key() + '|pad' + theme; return m;
 }
 
 /** Item-box shell: clear glassy middle, pearly rainbow toward the edges. aFade per instance. */

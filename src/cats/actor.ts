@@ -97,7 +97,7 @@ export class Cat implements CatActor {
     this.finish(dt, pose, mode);
     // star, invulnerability
     this.star += ((pose.star ? 1 : 0) - this.star) * (1 - exp(-dt * 10)); u.uStar.value = this.star; u.uTime.value = this.time;
-    const fl = pose.invuln && !pose.star && mode !== 'dead' ? 0.42 * Math.pow(0.5 + 0.5 * sin(this.time * 24), 2) : 0; this.flash += (fl - this.flash) * (1 - exp(-dt * 40)); u.uFlash.value = this.flash;
+    const fl = pose.invuln && !pose.star && mode !== 'dead' ? 0.55 * Math.pow(0.5 + 0.5 * sin(this.time * 24), 2) : 0; this.flash += (fl - this.flash) * (1 - exp(-dt * 40)); u.uFlash.value = this.flash;
   }
 
   private enter(m: ModeId): void {

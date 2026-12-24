@@ -102,7 +102,7 @@
 .trio{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:.9em}
 .btn.tile{flex-direction:column;gap:.28em;font-size:1.35em!important;padding:.55em .3em .75em!important;min-width:0}
 .btn.tile .bi{width:1.9em;height:1.9em}
-.nameplate{position:absolute!important;left:71%;bottom:calc(2.6em + var(--sb));margin-left:-8em;width:16em;display:flex!important;flex-direction:column;align-items:center;gap:.1em;padding:.5em 1em .8em!important;min-height:44px;background:var(--cream);border:.27em solid var(--ink)!important;border-radius:1.4em;box-shadow:inset 0 -.35em 0 var(--c,var(--yel)),0 .32em 0 var(--ink);transition:transform .2s var(--spring)}
+.nameplate{position:absolute!important;left:71%;bottom:calc(1.5em + var(--sb));margin-left:-8em;width:16em;display:flex!important;flex-direction:column;align-items:center;gap:.1em;padding:.5em 1em .8em!important;min-height:44px;background:var(--cream);border:.27em solid var(--ink)!important;border-radius:1.4em;box-shadow:inset 0 -.35em 0 var(--c,var(--yel)),0 .32em 0 var(--ink);transition:transform .2s var(--spring)}
 .nameplate:active{transform:scale(.96)}
 .npn{font:400 2em/1 'Lilita One',sans-serif}.npb{font-size:max(12px,1.2em);font-weight:600;opacity:.8}
 
@@ -260,9 +260,9 @@ button.card:active{transform:scale(.98)}
 .fill{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#1fc4b8 0 .7em,#46dccc .7em 1.4em);transform-origin:0 50%;transform:scaleX(0)}
 .goal{position:absolute;right:-1.7em;top:-.7em;width:3.2em;height:3.2em}
 .pins{position:absolute;left:1.2em;right:1.2em;top:0;height:3.6em}
-.pin{position:absolute;left:-1.45em;top:.35em;width:2.9em;height:2.9em;will-change:transform}
+.pin{position:absolute;left:-1.45em;top:1.15em;width:2.9em;height:2.9em;will-change:transform}
 .pinface{width:100%;height:100%;border-radius:50%;background:var(--c);border:.22em solid var(--ink);padding:.12em;overflow:hidden}
-.pin.me{left:-1.95em;top:-.15em;width:3.9em;height:3.9em;z-index:3}.pin.me .pinface{border-width:.26em;box-shadow:0 0 0 .2em #fff}
+.pin.me{left:-1.95em;top:-.75em;width:3.9em;height:3.9em;z-index:3}.pin.me .pinface{border-width:.26em;box-shadow:0 0 0 .2em #fff}
 .face{width:100%;height:100%}
 .h-tr{right:calc(1.6em + var(--sr));top:calc(1.2em + var(--st));display:flex;align-items:center;gap:1em}
 .timer{display:flex;align-items:baseline;contain:layout paint;font:400 2.3em/1 'Lilita One',sans-serif;color:#fff;background:rgba(43,26,61,.82);border-radius:.55em;padding:.32em .55em .36em}
@@ -298,7 +298,7 @@ button.card:active{transform:scale(.98)}
 .left .slot{left:auto;right:calc(1.8em + var(--sr))}.left.touch .pads{right:auto;left:0;width:calc(23em + var(--sl))}.left .p-up{right:auto;left:calc(1.5em + var(--sl))}.left .p-down{right:auto;left:calc(11.3em + var(--sl))}
 .done .slot,.done .pads,.done .h-top,.done .pausebtn,.done .h-tl{opacity:0;pointer-events:none;transition:opacity .25s}
 
-.chips{display:flex;justify-content:center;gap:.7em;margin-top:.7em}
+.chips{display:flex;justify-content:center;gap:.7em;margin-top:1.1em}
 .chip{display:none;align-items:center;gap:.4em;background:rgba(43,26,61,.82);border-radius:1.2em;padding:.2em .7em .2em .3em}.chip.on{display:flex}.chip .it{width:2.5em;height:2.5em}
 .chipbar{width:5em;height:.7em;border-radius:1em;background:rgba(255,255,255,.25);overflow:hidden}.chipbar i{display:block;height:100%;background:#8fe9ff;transform-origin:0 50%;border-radius:1em}[data-chip=star] i{background:#ffd83d}[data-chip=storm] i{background:#c5a6ff}
 .toasts{display:flex;flex-direction:column;align-items:center;gap:.5em;margin-top:.8em}
@@ -319,7 +319,7 @@ button.card:active{transform:scale(.98)}
 .count .ol>b{background:linear-gradient(#fffbd0 12%,#ffd02e 48%,#f5930f 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .count.c2 .ol>b{background-image:linear-gradient(#ffe0d6 12%,#ff8069 48%,#e23c48 88%)}.count.c1 .ol>b{background-image:linear-gradient(#d9fff6 12%,#4fe3d2 48%,#0f9a97 88%)}.count.c0 .ol>b{background-image:linear-gradient(#f3ffc4 12%,#a5e83d 48%,#35a540 88%)}
 .band{left:0;right:0;top:36%;pointer-events:none;height:0}
-.intro{position:absolute;left:calc(3em + var(--sl));top:0;display:flex;flex-direction:column;align-items:flex-start;gap:.5em}
+.intro{position:absolute;left:calc(14em + var(--sl));bottom:calc(-64vh + 2.6em + var(--sb));display:flex;flex-direction:column;align-items:flex-start;gap:.5em}
 .introt{font-size:4.6em}.ribbon{position:relative;font:400 1.7em/1 'Lilita One',sans-serif;padding:.32em 1em .42em .8em}.ribbon span{position:relative}.ribbon::before{content:'';position:absolute;inset:0;background:var(--yel);border:.14em solid var(--ink);border-radius:.5em;transform:skewX(-9deg);box-shadow:0 .14em 0 var(--ink)}
 .stretch,.finband{display:flex;align-items:center;justify-content:center;gap:1.4em;background:linear-gradient(#ff8b74,#f9524b);border:solid var(--ink);border-width:.35em 0;margin:0 -10%;padding:.7em 0 1em;box-shadow:inset 0 -.4em 0 #cf2f45}
 .stretch{position:absolute;left:0;right:0;top:-4em;transform:skewX(-12deg)}.stretch .ol{font-size:3.6em}
@@ -348,7 +348,7 @@ button.card:active{transform:scale(.98)}
   .h-top{top:calc(7.4em + var(--st));left:auto;right:calc(3em + var(--sr));width:21em;margin:0}
   .scales{display:none}
   .toasts{width:36em;margin-left:-14em}
-  .band{top:27%}.msg{padding-bottom:30%}.count{font-size:15em}.introt{font-size:3.9em}.stretch{top:0}
+  .band{top:27%}.intro{left:calc(2em + var(--sl));top:-1em;bottom:auto}.msg{padding-bottom:30%}.count{font-size:15em}.introt{font-size:3.9em}.stretch{top:0}
   .slot{bottom:calc(3em + var(--sb))}.touch .slot{bottom:calc(4.5em + var(--sb));width:11.5em;height:11.5em}
   .touch .pads{width:calc(22.5em + var(--sr));height:calc(21em + var(--sb))}
   .p-up{width:11em;height:11em;bottom:calc(9em + var(--sb))}.p-down{right:calc(11em + var(--sr));bottom:calc(1.5em + var(--sb))}.left .p-down{left:calc(11em + var(--sl))}
@@ -383,7 +383,7 @@ button.card:active{transform:scale(.98)}
   .nameplate{width:13em;margin-left:-6.5em;bottom:calc(1.5em + var(--sb))}
   .rtime{font-size:12px}.rrin{gap:.6em;padding:0 .7em 0 .4em}.rname{font-size:1.45em}.rgain{min-width:0}.rtot{min-width:3.8em}.s-results .rtot b{font-size:1.7em}
   .price{gap:0}.tilebtn.hat{height:5.8em}.tilebtn.hat{padding-left:.4em!important;padding-right:.4em!important}
-  .slot{width:8em;height:8em}
+  .slot{width:8em;height:8em}.introt{font-size:3em}
 }
 @media (orientation:landscape) and (max-height:350px){
   .s-settings .panel{margin-top:0;padding-top:.3em;padding-bottom:.7em}.row{min-height:44px}.s-settings .wrap{gap:.6em}

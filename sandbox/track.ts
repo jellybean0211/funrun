@@ -28,11 +28,16 @@ if (Q.has('prof')) { const T = await import('../src/world/textures'); let a = pe
 const t0 = performance.now(), track = createTrack(level, q); const ms = Math.round(performance.now() - t0); s.add(track.root);
 const cat = new THREE.Mesh(new THREE.CapsuleGeometry(.42, .66, 6, 16), new THREE.MeshStandardMaterial({ color: '#ff9b45', roughness: .5 })); cat.castShadow = true; cat.position.set(X, Y + .75, .25); if (Q.get('cat') !== '0') s.add(cat);
 const w: World = { level, tick: 0, time: T, raceTime: T, phase: 'racing', racers: [], projectiles: [], traps: [], boxTimer: level.boxes.map(() => 0), coinTimer: level.coins.map(() => 0), events: [], rng: 1, nextId: 1 };
+if (Q.has('scan')) { // peak draw calls and triangles of the track alone, colour pass and shadow pass
+  let mc = 0, mt = 0, sc = 0, st = 0, atx = 0; cat.visible = false; if (env) env.root.traverse(o => { if (!(o as THREE.Light).isLight && (o as THREE.Mesh).geometry) o.visible = false; });
+  for (let x = 0; x <= level.finishX + 10; x += num('scan', 15)) { const y = gy(x); focus.set(x + 3, y, 0); if (!env) { sunL.position.set(focus.x + L.p[0] * 2, focus.y + L.p[1] * 2, L.p[2] * 2); sunL.target.position.copy(focus); } placeCamera(cam, x, y); cam.updateMatrixWorld(); track.update(w, 1, 1 / 60, focus.x); r.shadowMap.autoUpdate = true; r.info.reset(); r.render(s, cam); const a = r.info.render.calls, b = r.info.render.triangles; r.shadowMap.autoUpdate = false; r.info.reset(); r.render(s, cam); const c1 = r.info.render.calls, t1 = r.info.render.triangles; if (c1 > mc) { mc = c1; atx = x; } mt = Math.max(mt, t1); sc = Math.max(sc, a - c1); st = Math.max(st, b - t1); }
+  console.warn('SCAN', theme, q, `colour ${mc} calls (x=${atx}) ${Math.round(mt / 1000)}k tris; shadow +${sc} calls ${Math.round(st / 1000)}k; build ${ms} ms`); Object.assign(window, { __ready: true }); throw new Error('scan done');
+}
 if (Q.has('xs')) { // contact sheet: one tile per x (x or x@t), two per row
   const xs = Q.get('xs')!.split(',').map(v => v.split('@').map(Number)), cols = num('cols', 2), rows = Math.ceil(xs.length / cols), W = Math.floor(innerWidth / cols), H = Math.floor(innerHeight / rows), info: string[] = []; cam.aspect = W / H;
   r.setScissorTest(true);
-  xs.forEach(([x, t], i) => {
-    const y = gy(x), time = t ?? T; focus.set(x + 3, y, 0); cat.position.set(x - (Q.has('zoom') ? 3 : 0), y + .75, .25); if (!env) { sunL.position.set(focus.x + L.p[0] * 2, focus.y + L.p[1] * 2, L.p[2] * 2); sunL.target.position.copy(focus); sunL.target.updateMatrixWorld(); }
+  xs.forEach(([x, t, yy], i) => {
+    const y = yy ?? gy(x), time = t ?? T; focus.set(x + 3, y, 0); cat.position.set(x - (Q.has('zoom') ? 3 : 0), y + .75, .25); if (!env) { sunL.position.set(focus.x + L.p[0] * 2, focus.y + L.p[1] * 2, L.p[2] * 2); sunL.target.position.copy(focus); sunL.target.updateMatrixWorld(); }
     placeCamera(cam, x, y); if (Q.has('zoom')) { const d = num('zoom', 3); cam.position.set(x + num('px', -2), y + num('py', 2.6), 21 / d); cam.lookAt(x, y + num('ly', 1), 0); } cam.updateMatrixWorld(); w.time = time; track.update(w, 1, 1 / 60, focus.x); if (env) env.update(1 / 60, time, focus, cam); r.setViewport((i % cols) * W, (rows - 1 - Math.floor(i / cols)) * H, W, H); r.setScissor((i % cols) * W, (rows - 1 - Math.floor(i / cols)) * H, W, H); r.info.reset(); r.render(s, cam); info.push(`${x}:${r.info.render.calls}/${Math.round(r.info.render.triangles / 1000)}k`);
   });
   console.warn('INFO', ms, 'ms', info.join(' ')); Object.assign(window, { __ready: true }); throw new Error('sheet done');

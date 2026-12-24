@@ -84,9 +84,9 @@ export function ground(c: Ctx, t: Terrain, i: number): void { if (c.theme === 'm
 /** Climbable cladding on every face a racer can meet: left faces always, right faces when they form a shaft. */
 function walls(c: Ctx, t: Terrain): void {
   const p = t.points, a = p[0], b = p[p.length - 1]; if (a[0] <= c.x0 + 3) return;
-  const lo = c.ground(a[0] - .4, a[1] - .05), foot = lo ?? -1e9, free = Math.min(a[1] - Math.max(foot, t.bottom), 9);
+  const lo = c.ground(a[0] - .4, a[1] - .05), foot = lo ?? -1e9, free = Math.min(a[1] - Math.max(foot, t.bottom), lo === null ? 9 : 15);
   if (free > .9) sisalWall(c, c.g(a[0]), a[0], -1, a[1], a[1] - free, foot > -1e8);
-  const lr = c.ground(b[0] + .4, b[1] - .05), fr = Math.min(b[1] - Math.max(lr ?? -1e9, t.bottom), 9);
+  const lr = c.ground(b[0] + .4, b[1] - .05), fr = Math.min(b[1] - Math.max(lr ?? -1e9, t.bottom), 15);
   const shaft = c.level.terrain.some(u => u !== t && u.points[0][0] > b[0] && u.points[0][0] < b[0] + 6.5 && u.points[0][1] > b[1] - 3) || c.level.blocks.some(k => k.h > 3 && k.x > b[0] && k.x < b[0] + 6);
   if (fr > 2.4 && lr !== null && shaft) sisalWall(c, c.g(b[0]), b[0], 1, b[1], b[1] - fr, true);
 }
@@ -212,15 +212,15 @@ function harbor(c: Ctx, t: Terrain, ti: number): void {
   // stone quay: individually laid blocks around the front and the ends, weed line at the bottom
   const path = skirtPath(t, FRONT - .16, .14, .2, 3, 2.3); skirt(c, path, 3, (_p, j, o) => { o.d = .16 + j * 3; o.out = 0; }, t.bottom, { c: '#6b5a66', l: L.STONE, r: .9 }, (_p, j, d, o) => { o.ao = j === 0 ? .3 : .6; void d; });
   const row = .82, rows = Math.ceil((vis - .5) / row), cs = ['#efe0c8', '#e2cfb6', '#d9c8bd', '#f3e7d2', '#cfc0ba'];
-  const stone = (g: Geo, x: number, y: number, z: number, w: number, d: number, k: number, ry: number) => { const wet = smooth(3.2, 6.2, k), cc = mixc(mixc(c.pick(cs), '#8d8088', clamp(k * .045)), '#4f7f74', wet * .75); g.box(w - .05, row - .05, d, .1, M(x, y, z, 0, ry, 0), { c: mixc(cc, '#6b5866', .22), c2: cc, l: L.STONE, r: .8 - .35 * wet, jit: .05, ao: lerp(.55, 1, smooth(.4, 1.5, k)) }); };
+  const stone = (g: Geo, x: number, y: number, z: number, w: number, d: number, k: number, ry: number) => { const wet = smooth(-5.5, -9, y), cc = mixc(mixc(c.pick(cs), '#8d8088', Math.min(.22, k * .045)), '#4f7f74', wet * .75); g.box(w - .05, row - .05, d, .1, M(x, y, z, 0, ry, 0), { c: mixc(cc, '#6b5866', .22), c2: cc, l: L.STONE, r: .8 - .35 * wet, jit: .05, ao: lerp(.55, 1, smooth(.4, 1.5, k)) }); };
   for (let j = 0; j < rows; j++) {
     const d = .52 + (j + .5) * row; let x = a + .06 + (j % 2 ? .75 : 0); if (j % 2) stone(c.g(a), a + .44, h(a) - d, FRONT - .18, .76, .42, d, 0);
-    while (x < b - .3) { let w = c.rr(1.15, 1.95); if (b - .06 - (x + w) < .7) w = b - .06 - x; const m = x + w / 2, g = c.g(m), f = g.n; stone(g, m, -d, FRONT - .18 + c.rr(0, .07), w, .42, d, 0); g.warp(f, X => h(X)); x += w; }
+    while (x < b - .3) { let w = c.rr(1.15, 1.95); if (b - .06 - (x + w) < .7) w = b - .06 - x; const m = x + w / 2, g = c.g(m), f = g.n; stone(g, m, h(m) - d, FRONT - .18 + c.rr(0, .07), w, .42, d, 0); g.warp(f, X => h(X) - h(m)); x += w; }
     for (const [ex, s, y] of [[a, -1, h(a)], [b, 1, h(b)]] as const) if (d < 9) { const g = c.g(ex); let z = BACK + (j % 2 ? .6 : 0); while (z < FRONT - .5) { const w = Math.min(1.5, FRONT - .4 - z); stone(g, ex - s * .2, y - d, z + w / 2, w, .36, d, Math.PI / 2); z += w; } }
   }
   // drain pipes with weed and a ladder now and then
   for (let x = a + c.rr(4, 8); x < b - 3; x += c.rr(9, 17)) {
-    const g = c.g(x), y = h(x); if (c.rnd() < .5) { g.lathe([[.18, 0], [.3, 0], [.34, .05], [.34, .2], [.28, .24], [.18, .24], [.16, .02]], 12, M(x, y - 2, FRONT, Math.PI / 2, 0, 0), { c: '#ff8a6a', r: .4, m: .2 }); g.add(new THREE.CircleGeometry(.2, 10), M(x, y - 2, FRONT + .1), { c: '#231a2c', ao: .4 }); g.box(.2, 1.5, .04, .02, M(x, y - 2.95, FRONT + .12), { c: '#3f7a6a', c2: '#7fb59a', r: .3 }); }
+    const g = c.g(x), y = h(x); if (c.rnd() < .5) { g.lathe([[.18, 0], [.3, 0], [.34, .05], [.34, .2], [.28, .24], [.18, .24], [.16, .02]], 12, M(x, y - 2, FRONT, Math.PI / 2, 0, 0), { c: '#ff8a6a', r: .4, m: .2 }); g.add(new THREE.CircleGeometry(.2, 10), M(x, y - 2, FRONT + .1), { c: '#231a2c', ao: .4 }); for (const [q, l] of [[-.09, .9], [.01, 1.5], [.1, 1.15]]) g.tube([[x + q, y - 2.18, FRONT + .16], [x + q * 1.1, y - 2.2 - l * .5, FRONT + .1], [x + q, y - 2.2 - l, FRONT + .1]], k => .055 * (1 - k * .75), 5, M(), { c: '#3f8a72', c2: '#2f6a5c', r: .3 }); }
     else { for (const q of [-.34, .34]) g.box(.09, 3.9, .08, .03, M(x + q, y - 2.45, FRONT + .27), { c: '#c8452f', c2: '#ff8a72', r: .4, l: L.METAL }); for (let i = 0; i < 9; i++) { const yy = y - .75 - i * .42; g.tube([[x - .32, yy, FRONT + .12], [x - .32, yy, FRONT + .3], [x + .32, yy, FRONT + .3], [x + .32, yy, FRONT + .12]], .035, 5, M(), { c: '#e8604c', c2: '#ff8a72', r: .4, m: .3, l: L.METAL }); } }
   }
 }
@@ -247,6 +247,7 @@ function neon(c: Ctx, t: Terrain, ti: number): void {
     if (i % 3 === 1) g.add(c.lo ? DOME8 : DOME, M(x, .54, BACK + .1, 0, 0, 0, .09, .1, .09), { c: led2, glow: 3 });
     g.warp(f, X => h(X));
   });
+  for (const [e, q] of [[a, -1], [b, 1]] as const) { const g = c.g(e), y = h(e), f = g.n; g.box(.34, .22, 4.3, .05, M(e - q * .11, -.108, -.2), { c: '#b9b0ea', c2: '#dcd5ff', l: L.STONE, r: .5, s: 3 }); g.box(.08, .08, 4.3, .025, M(e + q * .02, -.27, -.2), { c: led, glow: 2.6 }); g.box(.2, .3, 4.3, .03, M(e - q * .08, -.45, -.2), { c: '#3a2f78', c2: '#574a9e', l: L.METAL, r: .5 }); g.warp(f, X => len > 1.5 ? h(X) : y); }
   // facade
   const W = rgb(wall), dv = [.45, .8, 1.4, 3, 6, 10, 20]; const nv = dv.findIndex(d => d > vis) + 1 || dv.length;
   skirt(c, skirtPath(t, FRONT, .1, .06, 2, 1.2), nv + 1, (_p, j, o) => { o.d = dv[Math.min(j, dv.length - 1)]; o.out = 0; }, t.bottom, { c: wall, l: L.BRICK, r: .85 }, (_p, _j, d, o) => { const k = 1 - .45 * smooth(1.5, 9, d); o.r = W[0] * k; o.g = W[1] * k; o.b = W[2] * lerp(1, k, .7); o.ao = lerp(.5, 1, smooth(.5, 1.5, d)); });
@@ -254,7 +255,7 @@ function neon(c: Ctx, t: Terrain, ti: number): void {
   const flH = 2.55; for (let bx = 0, n = Math.max(1, Math.floor((len - .5) / 2.25)), w = len / n; bx < n; bx++) {
     const x = a + (bx + .5) * w, g = c.g(x), top = Math.min(h(x - 1), h(x + 1), h(x)), kind = hash(bx + ti * 13, 2);
     for (let f = 0; top - 1.9 - f * flH > top - vis; f++) {
-      const y = top - 1.95 - f * flH, k = hash(bx * 3 + f * 17, ti + 1), wx = x + (hash(bx, f) - .5) * .08; if (n > 1 && kind > .86) continue;
+      const y = top - 1.95 - f * flH, k = hash(bx * 3 + f * 17, ti + 1), wx = x + (hash(bx, f) - .5) * .08; if (n > 1 && bx && kind > .86) continue;
       const lit = k < .62, id = lit ? Math.floor(k / .62 * 10) : 10 + Math.floor((k - .62) / .38 * 6), WW = Math.min(1.36, w - .5), WH = 1.5;
       const [u0, v0, u1, v1] = cell(id); g.quad([wx - WW / 2, y - WH / 2, FRONT + .03], [wx + WW / 2, y - WH / 2, FRONT + .03], [wx + WW / 2, y + WH / 2, FRONT + .03], [wx - WW / 2, y + WH / 2, FRONT + .03], { c: '#d5d5d5', l: L.WINDOWS, r: .15, glow: lit ? 1.15 : 0 }, [u0, v0, u1, v1]);
       const fr: Sty = { c: '#4a3f92', c2: '#8379cf', r: .5 }; for (const q of [-1, 1]) g.box(.12, WH + .2, .16, .03, M(wx + q * (WW / 2 + .04), y, FRONT + .06), fr); g.box(WW + .2, .12, .16, .03, M(wx, y + WH / 2 + .04, FRONT + .06), fr); g.box(.07, WH, .08, .02, M(wx, y, FRONT + .06), fr); g.box(WW, .07, .08, .02, M(wx, y + .1, FRONT + .06), fr);
@@ -262,7 +263,7 @@ function neon(c: Ctx, t: Terrain, ti: number): void {
       if (k < .1 || (k > .3 && k < .36)) for (let i = 0; i < 5; i++) g.add(DOME8, M(wx - .5 + i * .25, y - WH / 2 - .01, FRONT + .2, 0, 0, 0, .14, .17, .11), { c: '#2f8f6a', c2: i % 2 ? '#ff7ac0' : '#6fdc8a', r: .8 });
       else if (k > .9) acUnit(g, wx, y - WH / 2 + .32, FRONT + .3, .85);
     }
-    if (n > 1 && kind > .86) { const L0 = Math.min(vis, 9), pc = '#7f86d8'; g.tube([[x, top - .7, FRONT + .2], [x, top - L0, FRONT + .2]], .13, 8, M(), { c: pc, r: .4, m: .4, l: L.METAL }); for (let d = 1.2; d < L0; d += 1.7) g.lathe([[.13, 0], [.19, .02], [.19, .14], [.13, .16]], 9, M(x, top - d, FRONT + .2), { c: '#b0b4ee', r: .35, m: .5 }); }
+    if (n > 1 && bx && kind > .86) { const L0 = Math.min(vis, 9), pc = '#7f86d8'; g.tube([[x, top - .7, FRONT + .2], [x, top - L0, FRONT + .2]], .13, 8, M(), { c: pc, r: .4, m: .4, l: L.METAL }); for (let d = 1.2; d < L0; d += 1.7) g.lathe([[.13, 0], [.19, .02], [.19, .14], [.13, .16]], 9, M(x, top - d, FRONT + .2), { c: '#b0b4ee', r: .35, m: .5 }); }
     if (bx && kind < .2 && !c.lo) sign3(c, g, x - w / 2, top - 1.8, FRONT + .1, Math.floor(kind * 40));
   }
   if (len > 6) for (let f = 0; f * flH < vis - 3; f++) run(5, (x0, x1) => { const x = (x0 + x1) / 2, g = c.g(x), fr = g.n; g.box(x1 - x0, .16, .2, .04, M(x, -3.18 - f * flH, FRONT + .06), { c: '#574aa4', c2: '#8f86dc', r: .6, l: L.STONE }); const y0 = h(x0), y1 = h(x1), m = Math.min(y0, y1); if (Math.abs(y0 - y1) < .02) g.warp(fr, () => m); else g.warp(fr, X => h(X)); });
