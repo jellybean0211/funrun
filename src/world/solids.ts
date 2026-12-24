@@ -97,12 +97,12 @@ function boat(c: Ctx, g: Geo, x: number, y: number, w: number, h: number, seed: 
   // hull rings along x; section from the keel up to the gunwale on the near side and back
   const gr = grid(nx + 1, R * 2 + 1, (i, j, o) => { const u = i / nx * 2 - 1, v = j / (R * 2) * 2 - 1, e = Math.pow(Math.abs(u), 5), s = Math.abs(v), d = Math.pow(s, .55), full = 1 - .55 * e; o.x = X + u * hw * (.9 + .1 * s) + (u > 0 ? .25 : .12) * s * e; o.y = y + (h - .12) * (Math.pow(s, 1.9) * .92 + .08 * s) + .22 * e * (1 - s); o.z = ZM + .1 + Math.sign(v) * (ZD / 2 + .22) * d * full; }, false);
   g.addGrid(gr, null, { c: cs[0], r: .3, l: L.GRAIN }, undefined, (_i, j, o) => { const s = Math.abs(j / (R * 2) * 2 - 1), a = rgb(s > .82 ? '#fff4e2' : s > .4 ? cs[0] : '#7a2f3a'); o.r = a[0]; o.g = a[1]; o.b = a[2]; o.ao = .6 + .4 * s; });
-  planks(c, () => y + h, x + .12, x + w - .12, ZB + .15, ZF + .1, .12, g);
+  g.box(w - .3, .1, ZD - .1, .02, M(X, y + h - .17, ZM), { c: '#5b3826', ao: .5 }); planks(c, () => y + h, x + .04, x + w - .04, ZB - .05, ZF + .12, .12, g);
   g.tube(Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1, e = Math.pow(Math.abs(u), 5); return [X + u * (hw + .1), y + h - .2 + .08 * e, ZF + .34 - 1.6 * e] as [number, number, number]; }), .1, 7, M(), { c: c.pal.rope, l: L.SISAL, s: 1.5, r: .9 });
   for (const q of [-.55, 0, .55]) { g.add(torus(c, .3, .13), M(X + q * w * .8, y + h - .75, ZF + .4), { c: q ? '#4b4658' : '#ff6a52', c2: q ? '#6f6a84' : '#fff2e0', r: .8 }); g.tube([[X + q * w * .8, y + h - .15, ZF + .34], [X + q * w * .8, y + h - .5, ZF + .44]], .03, 4, M(), { c: c.pal.rope }); }
   plate(c, g, ICON.ANCHOR, X - w * .22, y + h * .5, ZF + .2, Math.min(.7, h * .36), '#fff0d8');
   // wheelhouse stub and mast behind the lanes
-  g.box(1.5, 1.5, .7, .14, M(X - w * .3, y + h + .72, ZB - .25), { c: '#f0dfc6', c2: '#fff6e8', l: L.WOOD, r: .5 }); g.box(1.8, .18, 1, .08, M(X - w * .3, y + h + 1.55, ZB - .25), { c: cs[0], c2: cs[1], r: .4 }); for (const q of [-.36, .36]) g.box(.5, .5, .06, .05, M(X - w * .3 + q, y + h + .9, ZB + .12), { c: '#ffdf9a', glow: .8, r: .2 });
+  g.box(1.5, 1.5, .7, .14, M(X - w * .3, y + h + .72, ZB - .25), { c: '#f0dfc6', c2: '#fff6e8', l: L.WOOD, r: .5 }); g.box(1.8, .18, 1, .08, M(X - w * .3, y + h + 1.55, ZB - .25), { c: cs[0], c2: cs[1], r: .4 }); for (const q of [-.36, .36]) { g.box(.58, .62, .06, .05, M(X - w * .3 + q, y + h + .92, ZB + .11), { c: cs[0], c2: cs[1], r: .4 }); g.box(.44, .48, .06, .04, M(X - w * .3 + q, y + h + .92, ZB + .14), { c: '#ffb84a', c2: '#ffe6a0', glow: 1, r: .2 }); } g.box(1.54, .16, .74, .04, M(X - w * .3, y + h + .3, ZB - .25), { c: cs[0], c2: cs[1], r: .4 });
   g.cyl(.07, 2.8, 8, M(X + w * .28, y + h, ZB - .1), { c: '#c98a55', l: L.WOOD }); const fc = [cs[1], '#fff4e2']; for (let i = 0; i < 6; i++) g.box(.13, .5 - i * .06, .02, .008, M(X + w * .28 + .12 + i * .13, y + h + 2.4, ZB - .1), { c: fc[i % 2], sway: .55 + i * .07 });
 }
 /** Night tram: windows with passengers, headlights, roof to run on. */
@@ -124,7 +124,7 @@ const BACKZ = -2.45;
 /** Rounded underside of floating ground. */
 function belly(c: Ctx, g: Geo, a: number, b: number, y: number, d: number, zb: number, zf: number, col: string, low: string): void {
   const nx = Math.max(6, Math.ceil((b - a) / (c.lo ? .7 : .35))), nz = c.lo ? 5 : 8, C = rgb(col), D = rgb(low), Y = (x: number, z: number) => { const u = (x - a) / (b - a) * 2 - 1, v = (z - zb) / (zf - zb) * 2 - 1; return Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), .6) * Math.pow(Math.max(0, 1 - v * v * v * v), .5) * (.85 + .3 * wob(x * 1.7, z * .8)); };
-  g.addG(grid(nx + 1, nz + 1, (i, j, o) => { o.x = a + (b - a) * i / nx; o.z = zb + (zf - zb) * j / nz; o.y = y - d * Y(o.x, o.z); }), { c: col, l: L.SOIL, r: .9 }, undefined, (i, j, o) => { const k = Y(a + (b - a) * i / nx, zb + (zf - zb) * j / nz); o.r = C[0] + (D[0] - C[0]) * k; o.g = C[1] + (D[1] - C[1]) * k; o.b = C[2] + (D[2] - C[2]) * k; o.ao = 1 - .35 * k; });
+  g.addG(grid(nx + 1, nz + 1, (i, j, o) => { o.x = a + (b - a) * i / nx; o.z = zb + (zf - zb) * j / nz; o.y = y - d * Y(o.x, o.z); }), { c: col, l: L.SOIL, r: .9 }, undefined, (i, j, o) => { const k = Y(a + (b - a) * i / nx, zb + (zf - zb) * j / nz); o.r = C[0] + (D[0] - C[0]) * k; o.g = C[1] + (D[1] - C[1]) * k; o.b = C[2] + (D[2] - C[2]) * k; o.ao = 1 - .15 * k; });
 }
 /** Hover engines under neon things. */
 function pods(g: Geo, x: number, w: number, y: number, c: Ctx): void { for (const q of w > 3 ? [x + .7, x + w - .7] : [x + w / 2]) for (const z of [.9, -1.2]) { g.lathe([[.12, .1], [.3, .04], [.34, -.1], [.26, -.24], [.2, -.24]], c.lo ? 8 : 12, M(q, y, z, 0, 0, 0), { c: '#3a2f78', c2: '#9a90e8', r: .3, m: .4 }); g.lathe([[0, -.3], [.2, -.24], [.22, -.2]], c.lo ? 8 : 12, M(q, y, z), { c: '#ff8af0', glow: 4 }); } }
@@ -151,7 +151,7 @@ export function buildPlatform(c: Ctx, g: Geo, p: Platform, i: number): void {
   const { x, y, w } = p, X = x + w / 2, zb = -1.95, zf = 1.45, d = zf - zb, zm = (zb + zf) / 2;
   if (c.theme === 'meadow') {
     const s: Sty = { c: '#8edb3f', l: L.TURF, r: .72 }; sweepTop(c, { points: [[x, y], [x + w, y]], bottom: y - .4 }, turfProfile(zb, zf - .2, .2), 14, .18, .1, .15, s, turfTint(() => 1, s), g); for (const e of [-1, 1]) drape(c, g, e < 0 ? x : x + w, y, e, zb - .05, zf + .05, .2, s);
-    belly(c, g, x - .02, x + w + .02, y - .16, .62 + Math.min(.3, w * .02), zb + .02, zf + .02, '#eec07f', '#b5684a');
+    belly(c, g, x - .02, x + w + .02, y - .16, .62 + Math.min(.3, w * .02), zb + .02, zf + .02, '#f6d08c', '#c9784e');
     for (let q = x + .2; q < x + w - .1; q += c.rr(.35, .9)) { tuft(c, g, q, y - .04, c.rr(-1.95, -1.6), c.rr(.7, 1.15)); if (c.rnd() < .5) tuft(c, g, q, y - .05, c.rr(1.3, 1.5), c.rr(.45, .7)); if (c.rnd() < .16) flower(c, g, q, y - .03, -1.75, c.rr(.7, 1)); }
     if (!c.lo) for (let q = x + .8; q < x + w - .5; q += c.rr(1.2, 2.6)) { const l = c.rr(.35, .8), dx = c.rr(-.2, .2); g.tube([[q, y - .5, .9], [q + dx * .5, y - .6 - l * .5, 1], [q + dx, y - .6 - l, .9]], k => .05 * (1 - k * .8), 4, M(), { c: '#9a6238', l: L.WOOD }); }
   } else if (c.theme === 'harbor') {

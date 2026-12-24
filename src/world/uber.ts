@@ -81,10 +81,10 @@ export function shellMaterial(q: Quality): THREE.MeshStandardMaterial {
         vec3 ao3 = abs(vO); float mx = max(ao3.x, max(ao3.y, ao3.z)), mn = min(ao3.x, min(ao3.y, ao3.z)), md = ao3.x + ao3.y + ao3.z - mx - mn;
         float edge = smoothstep(0.37, 0.47, md);
         float ph = vWp.x * 0.9 + vWp.y * 1.7 + fr * 2.2 + uT * 0.5; vec3 hue = 0.5 + 0.5 * cos(6.2832 * (ph * 0.22 + vec3(0.0, 0.33, 0.62)));
-        hue = mix(vec3(0.42, 0.3, 1.0), hue, 0.62) * mix(0.8, 1.0, edge);
+        hue = mix(vec3(0.3, 0.22, 1.0), hue, 0.6) * mix(0.8, 1.0, edge);
         float band = smoothstep(0.42, 0.5, fract(vO.x * 0.45 + vO.y * 0.45 - uT * 0.35)) * smoothstep(0.62, 0.54, fract(vO.x * 0.45 + vO.y * 0.45 - uT * 0.35));
-        diffuseColor.rgb = hue; totalEmissiveRadiance += hue * (0.16 + 0.55 * edge + 0.5 * pow(fr, 2.0)) + band * 0.35;
-        diffuseColor.a = clamp(0.4 + 0.45 * edge + 0.75 * pow(fr, 1.6) + band * 0.18, 0.0, 0.96) * vFade;`);
+        diffuseColor.rgb = hue; totalEmissiveRadiance += hue * (0.12 + 0.6 * edge + 0.5 * pow(fr, 2.0)) + band * 0.35;
+        diffuseColor.a = clamp(0.52 + 0.42 * edge + 0.75 * pow(fr, 1.6) + band * 0.18, 0.0, 0.96) * vFade;`);
   };
   const key = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => key() + '|shell'; void q; return m;
 }

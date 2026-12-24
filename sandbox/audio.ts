@@ -40,7 +40,7 @@ async function song(id: string, o: { sec?: number; heat?: number; solo?: string[
 let stemBuf: AudioBuffer | null = null;
 async function stems(id: string): Promise<string[]> {
   const c = compiled(id), sec = c.bars.length * 240 / c.song.bpm, ctx = new OfflineAudioContext(c.trackNames.length, Math.ceil(sec * SR), SR), k = new Core(ctx); for (const q of songKeys(id)) k.bank.now(q);
-  const mg = ctx.createChannelMerger(c.trackNames.length); mg.connect(ctx.destination); const p = new Player(id, k.mix, k.bank, k.mv, false, c.trackNames.map((_, i) => { const g = ctx.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; g.connect(mg, 0, i); return g; }));
+  k.mix.setVolumes(0, 0); const mg = ctx.createChannelMerger(c.trackNames.length); mg.connect(ctx.destination); const p = new Player(id, k.mix, k.bank, k.mv, false, c.trackNames.map((_, i) => { const g = ctx.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; g.connect(mg, 0, i); return g; }));
   p.start(0.05); for (let t = 0.25; t < sec; t += 0.25) void ctx.suspend(t).then(() => { k.mv.prune(ctx.currentTime); p.pump(ctx.currentTime + 0.6); void ctx.resume(); }); p.pump(0.6); ctx.destination.channelInterpretation = 'discrete'; stemBuf = await ctx.startRendering(); return c.trackNames;
 }
 const stem = (i: number) => { const b = new AudioBuffer({ length: stemBuf!.length, numberOfChannels: 1, sampleRate: SR }); b.copyToChannel(stemBuf!.getChannelData(i) as Float32Array<ArrayBuffer>, 0); return pack(b); };

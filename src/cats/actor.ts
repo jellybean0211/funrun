@@ -34,7 +34,7 @@ export class Cat implements CatActor {
   private sEar = new Spring(260, 15); private sEar2 = new Spring(170, 9); private sTail = [0, 1, 2].map(i => new Spring(130 - i * 34, 13 - i * 2.6)); private sTailY = [0, 1, 2].map(i => new Spring(130 - i * 34, 13 - i * 2.6));
   private sCheek = new Spring(420, 15); private sBelly = new Spring(330, 14); private sHat = new Spring(200, 8.5); private sHatX = new Spring(200, 8.5); private sSq = new Spring(330, 17); private sSize = new Spring(260, 15); private sHeadY = new Spring(160, 16); private sLean = new Spring(90, 14);
   private headY = 0; private headV = 0; private lastVx = 0; private accX = 0; private spin = 0; private yaw = 0; private popV = 0; private lastMode: ModeId | '' = ''; private lastVy = 0;
-  private blinkT: number; private blink = 0; private blink2 = false; private rnd: number; private star = 0; private flash = 0; private time = 0; private gx = 0; private gy = 0; private lookK = 0; private lookYaw = 0; private lookPitch = 0; private tilt = 0; private rise = 0;
+  private blinkT: number; private blink = 0; private blink2 = false; private rnd: number; private star = 0; private flash = 0; private time = 0; private gx = 0; private gy = 0; private lookK = 0; private lookYaw = 0; private lookPitch = 0; private tilt = 0; private bearing = 0; private aim = 0; private rise = 0;
 
   constructor(look: CatLook, quality: Quality = 'high') {
     this.lod = quality === 'low' ? 1 : 0; this.hi = quality === 'high'; this.seed = Math.random() * 10; this.rnd = this.seed; this.blinkT = 1 + this.seed * 0.3; this.sSize.x = 1; this.sSq.x = 1;
@@ -46,6 +46,8 @@ export class Cat implements CatActor {
     const g = catGeometry(look.cat, this.lod), head = this.b('head'), hp = rest('head');
     this.body = new THREE.SkinnedMesh(g.body, undefined as unknown as THREE.Material); this.body.castShadow = this.body.receiveShadow = true; this.body.boundingSphere = SPHERE; this.body.name = 'cat-body';
     this.face = new THREE.Mesh(g.face, faceMaterial(this.u)); this.face.position.set(-hp[0], -hp[1], -hp[2]); this.face.receiveShadow = true; this.face.name = 'cat-face';
+    // the camera tells where the audience is, so that both eyes stay in view wherever the cat is on the screen
+    this.body.onBeforeRender = (_r, _s, cam) => { const a = cam.matrixWorld.elements, b = this.root.matrixWorld.elements; this.bearing = clamp(atan2(a[12] - b[12], a[14] - b[14]) - 0.14, -0.4, 0.4); };
     head.add(this.face, this.hatNode);
     this.turn.add(this.bones[0], this.body); this.body.bind(this.skeleton, new THREE.Matrix4());
     this.turn.position.y = -0.62; this.spinNode.position.y = 0.62; this.spinNode.add(this.turn); this.pop.add(this.spinNode); this.root.add(this.pop); this.root.name = 'cat';
@@ -136,12 +138,14 @@ export class Cat implements CatActor {
     const lk = 1 - exp(-dt * 9); this.lookYaw += (ly - this.lookYaw) * lk; this.lookPitch += (lp - this.lookPitch) * lk;
     this.gx += (gx - this.gx) * (1 - exp(-dt * 22)); this.gy += (gy - this.gy) * (1 - exp(-dt * 22));
 
+    const race = mode !== 'menu' && mode !== 'win' && mode !== 'lose'; this.aim += ((race ? this.bearing * 0.85 : 0) - this.aim) * (1 - exp(-dt * 7));
+
     // torso
     const B = this.bones, hips = B[BONE.hips], hp = BONES[0].p, cx = this.sLean.x;
     hips.position.set(hp[0] + o.x, hp[1] + o.y, hp[2] + o.z); hips.rotation.set(o.hipX, o.hipY, o.hipZ);
     this.rot('spine', o.spX + cx * 0.4, o.spY, o.spZ); this.rot('chest', o.chX + cx * 0.4, o.chY, o.chZ); const br = 1 + o.breath; B[BONE.chest].scale.set(br, 1, br);
     const belly = B[BONE.belly], bp = BONES[BONE.belly].p, sp = BONES[BONE.spine].p; belly.position.set(bp[0] - sp[0], bp[1] - sp[1] + this.sBelly.x * 0.05, bp[2] - sp[2] - o.flat * 0.09); { const bs = 1 + o.breath * 1.2; belly.scale.set(bs + o.flat * 0.08, bs, bs * (1 - 0.35 * o.flat)); }
-    const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.75, 1.2), hw = 1 / sqrt(hs); head.scale.set(hw, hs, hw); }
+    const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.aim + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.75, 1.2), hw = 1 / sqrt(hs); head.scale.set(hw, hs, hw); }
     this.rot('jaw', o.mouth * 0.42, 0, 0);
     for (let i = 0; i < 2; i++) { const cb = B[i ? BONE.cheekR : BONE.cheekL], r = BONES[i ? BONE.cheekR : BONE.cheekL].p, hd = BONES[BONE.head].p; cb.position.set(r[0] - hd[0], r[1] - hd[1] + this.sCheek.x * 0.055 + o.cheek * 0.02, r[2] - hd[2]); }
     // ears: back at speed, dragged by the wind, tips last

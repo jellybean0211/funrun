@@ -22,7 +22,7 @@ export const KEYS = FIELDS;
 export const blank = (): P => Object.fromEntries(FIELDS.map(k => [k, 0])) as P;
 export interface Clock { t: number; time: number; phase: number; speed: number; vx: number; vy: number; k: number; gallop: number; slope: number; seed: number }
 
-const FACE = 0.52; // the body turns this far toward the camera while running
+const FACE = 0.62; // the body turns this far toward the camera while running
 const arms = (p: P, s: number, r: number, e: number, h = 0, t = 0) => { p.aLs = p.aRs = s; p.aLr = p.aRr = r; p.aLe = p.aRe = e; p.aLh = p.aRh = h; p.aLt = p.aRt = t; };
 
 /** One foot of the run: on the ground it moves back exactly with the track, then it kicks up behind and reaches forward. */
@@ -43,27 +43,27 @@ function run(p: P, c: Clock): void {
   p.y = 0.03 * k + bob * 0.046 * go; p.sq = 1 + bob * 0.035 * go;
   p.hipX = 0.10 + 0.13 * k; p.hipY = -s1 * 0.22 * go; p.hipZ = s1 * 0.07 * go; p.spX = 0.05 * k; p.chY = s1 * 0.42 * go; p.chZ = -s1 * 0.05; p.chX = 0.04 * k;
   const sw = 1.15 * go; p.aLs = s1 * sw - 0.15; p.aRs = -s1 * sw - 0.15; p.aLr = p.aRr = -0.10; p.aLe = 1.25 + s1 * -0.35; p.aRe = 1.25 + s1 * 0.35; p.aLt = p.aRt = 0.1; p.aLh = p.aRh = -0.25;
-  p.headX = -0.17 - 0.12 * k - bob * 0.04; p.headY = -0.34 - s1 * 0.10; p.headZ = s1 * 0.055 * go;
+  p.headX = -0.17 - 0.12 * k - bob * 0.04; p.headY = -0.47 - s1 * 0.08; p.headZ = s1 * 0.055 * go;
   p.earX = -0.28 * k; p.earZ = 0.05; p.tailX = 0.30 * k; p.tailC = -0.03 + 0.0 * k; p.tailW = 15; p.tailA = 0.16; p.tailV = 0.2;
-  p.mouth = 0.34 * ss(0.5, 1, k); p.smile = 1; p.wide = 0.3; p.face = FACE; p.gx = 0.42; p.gy = 0.05; p.pupil = 1.02; p.tilt = 0.12;
+  p.mouth = 0.34 * ss(0.5, 1, k); p.smile = 1; p.wide = 0.3; p.face = FACE; p.gx = 0.5; p.gy = 0.05; p.pupil = 1.02; p.tilt = 0.12;
 }
 
 /** Flat out on all fours. */
 function gallop(p: P, c: Clock): void {
   const a = TAU * c.phase * 0.95, s = sin(a), co = cos(a), f = 0.5 + 0.5 * s; // s: +1 gathered, −1 stretched
   p.hipX = 1.13 + s * 0.12; p.y = 0.07 + co * 0.05; p.z = -0.30 - s * 0.03; p.spX = 0.14 + s * 0.30; p.chX = -0.02 + s * 0.12;
-  p.headX = -1.22 - s * 0.34; p.headY = -0.55; p.headZ = 0.04;
+  p.headX = -1.22 - s * 0.34; p.headY = -0.66; p.headZ = 0.04;
   const l = (o: number) => { const q = a + o; return { sw: sin(q), up: max(0, cos(q)) }; };
   { const q = a; p.aLs = -1.42 - sin(q + PI) * 1.0; p.aRs = -1.42 - sin(q + PI - 0.55) * 1.0; p.aLe = 0.25 + 1.0 * max(0, cos(q)); p.aRe = 0.25 + 1.0 * max(0, cos(q - 0.55)); p.aLr = p.aRr = -0.38; p.aLh = p.aRh = 0.3; }
   void l;
   for (let i = 0; i < 2; i++) { const q = a - i * 0.5, z = sin(q) * 0.33 - 0.32, y = 0.16 * max(0, cos(q)) + 0.02, pt = 0.7 - sin(q) * 0.8 + 0.7 * max(0, cos(q)); if (i) { p.fRz = z; p.fRy = y; p.fRp = pt; } else { p.fLz = z; p.fLy = y; p.fLp = pt; } }
   p.earX = -0.7; p.earZ = 0.12; p.tailX = -0.55; p.tailC = -0.17; p.tailW = 20; p.tailA = 0.12; p.tailV = 0.9; p.aLen = 0.35; void f;
-  p.mouth = 0.75; p.smile = 1; p.wide = 0.8; p.face = 0.42; p.gx = 0.4; p.pupil = 1.05; p.tilt = 0.3; p.lidL = p.lidR = 0.04; p.sq = 1 - s * 0.03;
+  p.mouth = 0.75; p.smile = 1; p.wide = 0.8; p.face = 0.5; p.gx = 0.4; p.pupil = 1.05; p.tilt = 0.3; p.lidL = p.lidR = 0.04; p.sq = 1 - s * 0.03;
 }
 
 function jump(p: P, c: Clock): void {
   const up = clamp(c.vy / 17, -0.4, 1), t = c.t, r = ss(0.0, 0.10, t);
-  p.hipX = 0.12 + 0.1 * up; p.chX = -0.12; p.headX = -0.24 * up - 0.06; p.headY = -0.40; p.headZ = 0.08; p.hipZ = -0.04;
+  p.hipX = 0.12 + 0.1 * up; p.chX = -0.12; p.headX = -0.24 * up - 0.06; p.headY = -0.48; p.headZ = 0.08; p.hipZ = -0.04;
   // one paw punches the sky, the other trails; knees staggered
   p.aRs = mix(-0.6, -0.55, r); p.aRr = mix(0, 1.32, r); p.aRe = 0.1; p.aLs = -0.5; p.aLr = 1.0; p.aLe = 0.1; p.aLh = -0.3; p.aRh = -0.3; p.aLen = 0.38;
   p.fLy = 0.20; p.fLz = 0.15; p.fLp = 0.15; p.fRy = mix(0.04, 0.10, 1 - up); p.fRz = -0.17; p.fRp = 1.15; p.y = 0.03;
@@ -71,7 +71,7 @@ function jump(p: P, c: Clock): void {
 }
 function fall(p: P, c: Clock): void {
   const w = sin(c.time * 26), v = clamp(-c.vy / 22, 0, 1.2), d = ss(0.9, 1.05, v);
-  p.hipX = 0.06 + 0.1 * v; p.headX = 0.10 + 0.08 * v; p.headY = -0.38; p.headZ = -0.06;
+  p.hipX = 0.06 + 0.1 * v; p.headX = 0.10 + 0.08 * v; p.headY = -0.47; p.headZ = -0.06;
   arms(p, -0.45, 1.08 + 0.3 * v, 0.1, -0.2); p.aLen = 0.38; p.aLr += w * 0.22 * (0.5 + v); p.aRr -= w * 0.22 * (0.5 + v); p.aLs += w * 0.15;
   p.fLy = 0.09 + w * 0.03; p.fLz = 0.13; p.fLp = -0.35; p.fRy = 0.05 - w * 0.03; p.fRz = 0.0; p.fRp = 0.1; p.fLx = p.fRx = 0.03;
   p.earX = 0.05; p.earZ = -0.12; p.tailX = 0.35; p.tailC = 0.1; p.tailW = 16; p.tailA = 0.14; p.mouth = 0.45 + 0.3 * d; p.smile = mix(0.9, 0.35, d); p.wide = 0.1; p.pupil = 0.92 - 0.2 * d; p.face = FACE + 0.05; p.gx = 0.3; p.gy = -0.35; p.sq = 1.03;
@@ -79,10 +79,10 @@ function fall(p: P, c: Clock): void {
 /** Penguin slide: flat on the belly, chin on the ground, ears pinned back. */
 function slide(p: P, c: Clock): void {
   const j = sin(c.time * 34) * 0.008, w = sin(c.time * 13);
-  p.hipX = 1.50; p.y = -0.105 + j; p.flat = 1; p.z = -0.42; p.spX = 0.22; p.chX = 0.20; p.headX = -1.70; p.aLen = 0.3; p.headY = -0.56; p.headZ = 0.03 + w * 0.02; p.headS = 0.75;
+  p.hipX = 1.50; p.y = -0.105 + j; p.flat = 1; p.z = -0.42; p.spX = 0.22; p.chX = 0.20; p.headX = -1.70; p.aLen = 0.3; p.headY = -0.66; p.headZ = 0.03 + w * 0.02; p.headS = 0.75;
   arms(p, -2.45, 0.1, 0.15, -0.3); p.aLr += 0.35 + w * 0.08; p.aRr += 0.35 - w * 0.08;
   p.fLz = p.fRz = -0.66; p.fLy = 0.045 + w * 0.03; p.fRy = 0.045 - w * 0.03; p.fLp = 2.5; p.fRp = 2.5; p.fLx = p.fRx = 0.07;
-  p.earX = -1.25; p.earZ = 0.35; p.tailX = -1.0; p.tailC = -0.33; p.tailW = 14; p.tailA = 0.17; p.tailV = 0.25; p.mouth = 0.42; p.smile = 1; p.wide = 0.7; p.happy = 0.0; p.face = 0.40; p.gx = 0.4; p.tilt = 0.06; p.pupil = 1.05;
+  p.earX = -1.25; p.earZ = 0.35; p.tailX = -1.0; p.tailC = -0.33; p.tailW = 14; p.tailA = 0.17; p.tailV = 0.25; p.mouth = 0.42; p.smile = 1; p.wide = 0.7; p.happy = 0.0; p.face = 0.46; p.gx = 0.4; p.tilt = 0.06; p.pupil = 1.05;
 }
 function wall(p: P, c: Clock): void {
   const a = c.time * 17, s = sin(a), slip = clamp(-c.vy / 5, 0, 1);

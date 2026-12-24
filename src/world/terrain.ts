@@ -20,9 +20,9 @@ function columns(t: Terrain, x0: number, x1: number, step: number): number[] {
 export function sweepTop(c: Ctx, t: Terrain, prof: (x: number, j: number, o: { z: number; y: number }) => void, nv: number, step: number, over: number, r: number, s: Sty, tint: (x: number, j: number, y: number, o: Tint) => void, target?: Geo): void {
   const h = heightFn(t), a = t.points[0][0], b = t.points[t.points.length - 1][0], xs = columns(t, a + r - over, b - r + over, step), nose = c.lo ? 2 : 3;
   const cols: { x: number; hx: number; k: number }[] = [];
-  cols.push({ x: a - over, hx: a, k: 2 }); for (let i = nose; i >= 1; i--) { const th = i / nose * Math.PI / 2; cols.push({ x: a + r - over - r * Math.sin(th), hx: a, k: 1 - Math.cos(th) }); }
+  for (let i = nose; i >= 1; i--) { const th = i / nose * Math.PI / 2; cols.push({ x: a + r - over - r * Math.sin(th), hx: a, k: 1 - Math.cos(th) }); }
   for (const x of xs) cols.push({ x, hx: x, k: 0 });
-  for (let i = 1; i <= nose; i++) { const th = i / nose * Math.PI / 2; cols.push({ x: b - r + over + r * Math.sin(th), hx: b, k: 1 - Math.cos(th) }); } cols.push({ x: b + over, hx: b, k: 2 });
+  for (let i = 1; i <= nose; i++) { const th = i / nose * Math.PI / 2; cols.push({ x: b - r + over + r * Math.sin(th), hx: b, k: 1 - Math.cos(th) }); }
   const o = { z: 0, y: 0 }, P: { z: number; y: number }[] = [];
   const gr = grid(cols.length, nv, (i, jj, q) => {
     const C = cols[i], j = nv - 1 - jj;
@@ -30,12 +30,12 @@ export function sweepTop(c: Ctx, t: Terrain, prof: (x: number, j: number, o: { z
     let { z, y } = P[j];
     if (C.k > 0) {
       const p0 = P[Math.max(0, j - 1)], p1 = P[Math.min(nv - 1, j + 1)], dz = p1.z - p0.z, dy = p1.y - p0.y, l = Math.hypot(dz, dy) || 1;   // outward normal of a back → top → front profile
-      const kk = Math.min(1, C.k); z += dy / l * r * kk; y -= dz / l * r * kk; if (C.k > 1) { z = lerp(z, clamp(z, -2.4, 2), .5); y = lerp(y, -.25, .92); }
+      z += dy / l * r * C.k; y -= dz / l * r * C.k;
     }
     q.x = C.x; q.y = h(C.x) + y; q.z = z;
   });
   const S = s.s ?? 4, arc: number[] = [0]; for (let j = 1; j < nv; j++) { prof(a, j - 1, o); const z = o.z, y = o.y; prof(a, j, o); arc.push(arc[j - 1] + Math.hypot(o.z - z, o.y - y)); }
-  const uv = (i: number, j: number): [number, number] => [cols[i].x / S, -arc[nv - 1 - j] / S], tn = (i: number, j: number, q: Tint) => { tint(cols[i].x, nv - 1 - j, gr.p[(i * nv + j) * 3 + 1], q); if (cols[i].k > 1) q.ao *= .8; };
+  const uv = (i: number, j: number): [number, number] => [cols[i].x / S, -arc[nv - 1 - j] / S], tn = (i: number, j: number, q: Tint) => { tint(cols[i].x, nv - 1 - j, gr.p[(i * nv + j) * 3 + 1], q); };
   if (target) target.addGrid(gr, null, s, uv, tn); else c.spread(gr, s, uv, tn);
 }
 /** Turf hanging over the end faces: side = 1 for the right end. */
@@ -97,12 +97,13 @@ const BAND = [.32, 1.15, 2.35, 3.75, 5.6, 8, 14, 40];
 export const scallop = (x: number) => { const k = x * 1.05 + .22 * Math.sin(x * .8), f = k - Math.floor(k); return .34 * Math.pow(Math.sin(f * Math.PI), .6) * (.72 + .28 * Math.sin(Math.floor(k) * 2.4)); };
 /** Turf cap profile; fz scales the depth for narrower things, thick the lip. */
 export function turfProfile(zb: number, zf: number, thick: number): (x: number, j: number, o: { z: number; y: number }) => void {
+  const f = Math.min(1, thick / .5), q = Math.min(1, thick / .4);
   return (x, j, o) => {
-    const s = j >= 9 ? scallop(x) * Math.min(1, thick / .4) : 0;
+    const s = j >= 9 ? scallop(x) * q : 0;
     switch (j) {
-      case 0: o.z = zb + .1; o.y = -thick - .15; break; case 1: o.z = zb - .12; o.y = -thick * .55; break; case 2: o.z = zb - .06; o.y = -.13; break; case 3: o.z = zb + .12; o.y = -.02; break;
-      case 4: o.z = zb + .5; o.y = 0; break; case 5: o.z = zf - .45; o.y = 0; break; case 6: o.z = zf - .08; o.y = -.012; break; case 7: o.z = zf + .14; o.y = -.075; break; case 8: o.z = zf + .29; o.y = -.21; break;
-      case 9: o.z = zf + .35; o.y = -.36 - s * .35; break; case 10: o.z = zf + .335; o.y = -thick + .04 - s * .9; break; case 11: o.z = zf + .25; o.y = -thick - .04 - s; break; case 12: o.z = zf + .12; o.y = -thick - .02 - s * .92; break; default: o.z = zf - .2; o.y = -thick + .12;
+      case 0: o.z = zb + .1; o.y = -thick - .15 * f; break; case 1: o.z = zb - .12; o.y = -thick * .55; break; case 2: o.z = zb - .06; o.y = -.13 * f; break; case 3: o.z = zb + .12; o.y = -.02; break;
+      case 4: o.z = zb + .5; o.y = 0; break; case 5: o.z = zf - .45; o.y = 0; break; case 6: o.z = zf - .08; o.y = -.012; break; case 7: o.z = zf + .14; o.y = -.075 * f; break; case 8: o.z = zf + .29; o.y = -.21 * f; break;
+      case 9: o.z = zf + .35; o.y = -.36 * f - s * .35; break; case 10: o.z = zf + .335; o.y = -thick + .04 * f - s * .9; break; case 11: o.z = zf + .25; o.y = -thick - .04 * f - s; break; case 12: o.z = zf + .12; o.y = -thick - .02 * f - s * .92; break; default: o.z = zf - .2; o.y = -thick + .12 * f;
     }
   };
 }
@@ -187,7 +188,7 @@ function harbor(c: Ctx, t: Terrain, ti: number): void {
   const bed = columns(t, a + .05, b - .05, 1); c.spread(grid(bed.length, 2, (i, j, o) => { o.x = bed[i]; o.y = h(bed[i]) - .13; o.z = j ? -2.5 : 2.1; }), { c: '#5b3826', r: .9, ao: .5 });
   // long beams under the lip, front and back
   const run = (step: number, f: (x0: number, x1: number, i: number) => void) => { const n = Math.max(1, Math.round(len / step)); for (let i = 0; i < n; i++) f(a + len * i / n, a + len * (i + 1) / n, i); };
-  run(1.3, (x0, x1, i) => { const x = (x0 + x1) / 2, g = c.g(x), f = g.n, w = x1 - x0; g.box(w - (i % 3 ? 0 : .03), .36, .26, .05, M(x, -.36, FRONT + .1), { c: '#9c5c39', c2: '#c17c4c', l: L.WOOD, r: .7, jit: .07 }); if (i % 3 === 0) for (const q of [-.2, .2]) g.box(.27, .4, .06, .03, M(x0 + q, -.36, FRONT + .25), { c: '#5c5a6a', c2: '#85849a', r: .4, m: .75, l: L.METAL }); g.warp(f, X => h(X)); });
+  run(1.3, (x0, x1, i) => { const x = (x0 + x1) / 2, g = c.g(x), f = g.n, w = x1 - x0; g.box(w - (i % 3 ? 0 : .03), .36, .26, .05, M(x, -.36, FRONT + .1), { c: '#9c5c39', c2: '#c17c4c', l: L.WOOD, r: .7, jit: .07 }); if (i % 3 === 0 && i) for (const q of [-.2, .2]) g.box(.27, .4, .06, .03, M(x0 + q, -.36, FRONT + .25), { c: '#5c5a6a', c2: '#85849a', r: .4, m: .75, l: L.METAL }); g.warp(f, X => h(X)); });
 
   // pilings with rope collars, fenders and swags
   const pn = Math.max(1, Math.round((len - 1.2) / 5.2)), deep = Math.min(vis + 1, h(a) - t.bottom), px: number[] = []; for (let i = 0; i <= pn; i++) px.push(a + .6 + (len - 1.2) * i / pn);

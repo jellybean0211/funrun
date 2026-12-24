@@ -32,8 +32,8 @@ if (Q.has('xs')) { // contact sheet: one tile per x (x or x@t), two per row
   const xs = Q.get('xs')!.split(',').map(v => v.split('@').map(Number)), cols = num('cols', 2), rows = Math.ceil(xs.length / cols), W = Math.floor(innerWidth / cols), H = Math.floor(innerHeight / rows), info: string[] = []; cam.aspect = W / H;
   r.setScissorTest(true);
   xs.forEach(([x, t], i) => {
-    const y = gy(x), time = t ?? T; focus.set(x + 3, y, 0); cat.position.set(x, y + .75, .25); if (!env) { sunL.position.set(focus.x + L.p[0] * 2, focus.y + L.p[1] * 2, L.p[2] * 2); sunL.target.position.copy(focus); sunL.target.updateMatrixWorld(); }
-    placeCamera(cam, x, y); cam.updateMatrixWorld(); w.time = time; track.update(w, 1, 1 / 60, focus.x); if (env) env.update(1 / 60, time, focus, cam); r.setViewport((i % cols) * W, (rows - 1 - Math.floor(i / cols)) * H, W, H); r.setScissor((i % cols) * W, (rows - 1 - Math.floor(i / cols)) * H, W, H); r.info.reset(); r.render(s, cam); info.push(`${x}:${r.info.render.calls}/${Math.round(r.info.render.triangles / 1000)}k`);
+    const y = gy(x), time = t ?? T; focus.set(x + 3, y, 0); cat.position.set(x - (Q.has('zoom') ? 3 : 0), y + .75, .25); if (!env) { sunL.position.set(focus.x + L.p[0] * 2, focus.y + L.p[1] * 2, L.p[2] * 2); sunL.target.position.copy(focus); sunL.target.updateMatrixWorld(); }
+    placeCamera(cam, x, y); if (Q.has('zoom')) { const d = num('zoom', 3); cam.position.set(x + num('px', -2), y + num('py', 2.6), 21 / d); cam.lookAt(x, y + num('ly', 1), 0); } cam.updateMatrixWorld(); w.time = time; track.update(w, 1, 1 / 60, focus.x); if (env) env.update(1 / 60, time, focus, cam); r.setViewport((i % cols) * W, (rows - 1 - Math.floor(i / cols)) * H, W, H); r.setScissor((i % cols) * W, (rows - 1 - Math.floor(i / cols)) * H, W, H); r.info.reset(); r.render(s, cam); info.push(`${x}:${r.info.render.calls}/${Math.round(r.info.render.triangles / 1000)}k`);
   });
   console.warn('INFO', ms, 'ms', info.join(' ')); Object.assign(window, { __ready: true }); throw new Error('sheet done');
 }

@@ -34,8 +34,8 @@ export class RaceCamera {
     if (this.intro > 0) {
       this.toP.copy(c.position); this.toQ.copy(c.quaternion);
       const a = 0.35 + 0.35 * (1 - this.intro);
-      this.from.set(x + 2.6 + Math.sin(a) * 3, y + 1.5, 8.2 / Math.min(1.2, Math.max(0.55, aspect)) * 1.1);
-      c.position.copy(this.from); c.lookAt(x - (aspect > 1 ? 1.7 : 0.3), y + 1.15, 0); this.fromQ.copy(c.quaternion);
+      const near = 1.1 / Math.min(1.2, Math.max(0.55, aspect)); this.from.set(x - 0.5 + Math.cos(a + 0.35) * 7.4 * near, y + 1.75, Math.sin(a + 0.35) * 7.4 * near);
+      c.position.copy(this.from); c.lookAt(x - 0.7 - (aspect > 1 ? 1.1 : 0), y + 1.05, aspect > 1 ? 0.75 : -0.1); this.fromQ.copy(c.quaternion);
       const e = this.intro * this.intro * (3 - 2 * this.intro);
       c.position.lerpVectors(this.toP, this.from, e); c.quaternion.slerpQuaternions(this.toQ, this.fromQ, e);
     }

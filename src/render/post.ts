@@ -69,7 +69,7 @@ void main(){
   #ifdef FXAA
     c = fxaa(v);
   #else
-    float amt = (uSpeed * 0.045 + uP.x * 0.035) * edge;
+    float amt = (uSpeed * 0.022 + uP.x * 0.03) * edge * (1.0 - 0.75 * smoothstep(0.0, 0.3, q.x)); // the right side stays sharp: that is where the next obstacle appears
     if (amt > 0.0008) { float j = hash(gl_FragCoord.xy + uT) - 0.5; c = vec3(0.0); float ca = uP.x * 0.5;
       for (int i = 0; i < 7; i++) { float k = (float(i) + 0.5 + j) / 7.0; vec3 s = grab(v - q * k * amt); vec3 w = mix(vec3(1.0), vec3(1.6 - 1.2 * k, 1.0, 0.4 + 1.2 * k), ca); c += s * w; }
       c /= 7.0;
@@ -89,7 +89,7 @@ void main(){
   if (lines > 0.01) { float a = atan(e.y, e.x) * 26.0, f = floor(uT * 18.0), n = hash(vec2(floor(a), f)), w = abs(fract(a) - 0.5) * 2.0, reach = 0.30 + 0.34 * hash(vec2(f, floor(a) + 3.0));
     float s = step(0.62, n) * smoothstep(0.75, 0.1, w / (0.35 + r2)) * smoothstep(reach, reach + 0.45, sqrt(r2)); c += s * 0.34 * min(1.0, lines) * (1.0 - c * 0.5); }
   // pulses
-  if (uP.y > 0.002) { float g = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(g), uP.y * 0.65); c = mix(c, vec3(0.95, 0.16, 0.12) * (0.35 + 0.65 * g) + 0.12, uP.y * (0.2 + 0.5 * edge)); }
+  if (uP.y > 0.002) { float g = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(g), uP.y * 0.35); c = mix(c, vec3(0.95, 0.16, 0.12) * (0.35 + 0.65 * g) + 0.12, uP.y * (0.06 + 0.42 * edge)); }
   if (uP.z > 0.002) { float b = smoothstep(0.62, 1.02, max(abs(v.x - 0.5), abs(v.y - 0.5)) * 2.0), a = atan(e.y, e.x) / 6.2832; vec3 h = hue(a * 2.0 - uT * 0.7); c = 1.0 - (1.0 - c) * (1.0 - h * b * min(1.0, uP.z * 4.0) * (0.42 + 0.25 * sin(uT * 14.0 + a * 40.0))); }
   if (uP.w > 0.002) { float fl = smoothstep(0.72, 1.0, uP.w), dk = smoothstep(0.0, 0.6, uP.w); float g = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(0.25, 0.32, 0.62) * (0.25 + g), dk * 0.62); c = mix(c, vec3(1.0, 1.0, 0.98), fl * 0.85); }
   float vg = smoothstep(0.16, 0.95, r2); c *= 1.0 - uL.w * vg;
