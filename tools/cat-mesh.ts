@@ -158,8 +158,9 @@ function reorder(P: Float64Array, T: Int32Array) {
 // ───────── attributes ─────────
 const NB = BONES.length;
 /** Which bones may share a vertex: neighbours in the tree, or anything inside the trunk. Keeps the hand from dragging the flank it happens to hang next to. */
-const PAR = BONES.map(b => b.parent ? BONE[b.parent] : -1), TRUNK = ['hips', 'spine', 'chest', 'belly'].map(n => BONE[n]);
+const PAR = BONES.map(b => b.parent ? BONE[b.parent] : -1), TRUNK = ['hips', 'spine', 'chest', 'bust', 'belly'].map(n => BONE[n]);
 const near = BONES.map((_, a) => BONES.map((_, b) => a === b || PAR[a] === b || PAR[b] === a || (TRUNK.includes(a) && TRUNK.includes(b)) || (PAR[a] === PAR[b] && PAR[a] === BONE.head) || PAR[PAR[a]] === b || PAR[PAR[b]] === a && !/fore|shin/.test(BONES[b].name) ));
+for (const n of ['armL', 'armR', 'head']) near[BONE[n]][BONE.bust] = near[BONE.bust][BONE[n]] = true;
 for (const l of ['L', 'R']) for (const t of TRUNK) for (const n of ['fore', 'hand', 'shin', 'foot']) near[BONE[n + l]][t] = near[t][BONE[n + l]] = false;
 function attributes(c: Cat, P: Float64Array, T: Int32Array) {
   const n = P.length / 3, N = new Float64Array(n * 3), W = new Float64Array(n * NB), Z = new Float64Array(n * 4), PW = new Float64Array(n * 4), adj: number[][] = Array.from({ length: n }, () => []);

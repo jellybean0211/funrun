@@ -108,7 +108,7 @@ const HATTERS: Record<Exclude<HatId, 'none'>, () => Part[]> = {
   flower() {
     const parts: Part[] = [], W = 15, at = (b: number, o: number, a = 0.93) => skull(a + 0.05 * cos(b), b, o);
     parts.push(finishPart(tube(Array.from({ length: 30 }, (_, i) => at(i / 30 * PI * 2, 0.012)), 0.0145, 90, 8, true), '#3f8a34', '#69b545', 0));
-    const daisy = (petal: Col, tip: Col, eye: Col, n: number, r: number, pw: number) => { const o: Part[] = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2; const g = new THREE.SphereGeometry(1, seg(8, 5), seg(5, 3)); put(g, 0, 0.62 * r, 0, 0, 0, 0, pw * r, 0.52 * r, 0.13 * r); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, p.getZ(k) + 0.30 * p.getY(k) * p.getY(k) / r); g.computeVertexNormals(); const q = finishPart(g, petal, tip, 0.1); o.push(put(q, 0, 0, 0, 0, 0, a)); } o.push(finishPart(put(ball(0.36 * r, 14), 0, 0, 0.05 * r, 0, 0, 0, 1, 1, 0.62), eye, eye, 0.1)); return o; };
+    const daisy = (petal: Col, tip: Col, eye: Col, n: number, r: number, pw: number) => { const o: Part[] = []; for (let i = 0; i < n; i++) { const a = i / n * PI * 2; const g = new THREE.SphereGeometry(1, D === 1 ? 8 : 6, D === 1 ? 5 : 2); put(g, 0, 0.62 * r, 0, 0, 0, 0, pw * r, 0.52 * r, 0.13 * r); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, p.getZ(k) + 0.30 * p.getY(k) * p.getY(k) / r); g.computeVertexNormals(); const q = finishPart(g, petal, tip, 0.1); o.push(put(q, 0, 0, 0, 0, 0, a)); } o.push(finishPart(put(ball(0.36 * r, 14), 0, 0, 0.05 * r, 0, 0, 0, 1, 1, 0.62), eye, eye, 0.1)); return o; };
     const v = new THREE.Vector3(), c0 = new THREE.Vector3(0, 1.0 - TOP, -0.01);
     for (let i = 0; i < W; i++) {
       const b = i / W * PI * 2 + 0.0, k = i % 3, [x, y, z] = at(b, 0.024); v.set(x, y, z).sub(c0).normalize(); const ry = Math.atan2(v.x, v.z), rx = -Math.asin(v.y);
@@ -179,7 +179,7 @@ const cache = new Map<string, THREE.BufferGeometry>();
 /** Shared geometry: do not dispose it. lod 1 is the light version for phones. */
 export function hatGeometry(id: HatId, lod: 0 | 1 = 0): { geometry: THREE.BufferGeometry } | null {
   if (id === 'none') return null;
-  let g = cache.get(id + lod); if (!g) { D = lod ? 0.42 : 1; g = mergeGeometries(HATTERS[id](), false)!; D = 1; g.computeBoundingSphere(); cache.set(id + lod, g); }
+  let g = cache.get(id + lod); if (!g) { D = lod ? 0.36 : 1; g = mergeGeometries(HATTERS[id](), false)!; D = 1; g.computeBoundingSphere(); cache.set(id + lod, g); }
   return { geometry: g };
 }
 let mat: THREE.MeshStandardMaterial | null = null;

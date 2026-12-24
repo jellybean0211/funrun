@@ -80,19 +80,19 @@ export function buildCat(partial: Partial<Shape>): Cat {
 
   // ── torso: a plump pear
   G(0.07, [-0.45, 0.1, -0.42], [0.45, 0.95, 0.42], [
-    P('chest', 0.1, ell(0, 0.665, -0.012, 0.19 * s.chest, 0.2, 0.18 * s.chest)),
+    P('bust', 0.1, ell(0, 0.665, -0.012, 0.19 * s.chest, 0.2, 0.18 * s.chest)),
     P('spine', 0.14, ell(0, 0.5, 0.0, 0.278 * mix(1, s.belly, 0.7), 0.2, 0.238 * mix(1, s.belly, 0.7)), { blend: 0.11 }),
     P('belly', 0.12, ell(0, 0.415, 0.045 * s.belly, 0.288 * s.belly, 0.2, 0.242 * s.belly), { blend: 0.09 }),
     P('hips', 0.12, ell(0, 0.335, -0.035, 0.290 * s.hip, 0.185, 0.24 * s.hip), { blend: 0.1 }),
     ...(s.chestTuft ? [ // a little bib of fur
-      P('chest', 0.05, lock([0, 0.7, 0.13], [0, 0.61, 0.2 * s.chest], [0, 0.52 - 0.02 * s.chestTuft, 0.25 * s.chest + 0.02], 0.085 * s.chestTuft, 0.014)),
-      ...both((d) => [P('chest', 0.03, lock([0.07 * d, 0.7, 0.12], [0.085 * d, 0.63, 0.185 * s.chest], [0.09 * d, 0.565, 0.222 * s.chest], 0.06 * s.chestTuft, 0.012))]),
+      P('bust', 0.05, lock([0, 0.7, 0.13], [0, 0.61, 0.2 * s.chest], [0, 0.52 - 0.02 * s.chestTuft, 0.25 * s.chest + 0.02], 0.085 * s.chestTuft, 0.014)),
+      ...both((d) => [P('bust', 0.03, lock([0.07 * d, 0.7, 0.12], [0.085 * d, 0.63, 0.185 * s.chest], [0.09 * d, 0.565, 0.222 * s.chest], 0.06 * s.chestTuft, 0.012))]),
     ] : []),
     ...(s.ruff ? both((d) => [ // long hair: a full mane that falls in soft points over the chest and shoulders
-      P('chest', 0.05, ell(0.09 * d, 0.735, 0.03, 0.17, 0.10, 0.17)),
-      ...(d > 0 ? [P('chest', 0.07, lock([0, 0.72, 0.1], [0, 0.64, 0.2], [0, 0.535, 0.275], 0.13, 0.02))] : []),
-      P('chest', 0.03, lock([0.12 * d, 0.76, -0.08], [0.17 * d, 0.67, -0.15], [0.19 * d, 0.57, -0.2], 0.09, 0.016)),
-      P('chest', 0.03, lock([0.04 * d, 0.76, -0.1], [0.05 * d, 0.66, -0.2], [0.055 * d, 0.55, -0.25], 0.09, 0.016)),
+      P('bust', 0.05, ell(0.09 * d, 0.735, 0.03, 0.17, 0.10, 0.17)),
+      ...(d > 0 ? [P('bust', 0.07, lock([0, 0.72, 0.1], [0, 0.64, 0.2], [0, 0.535, 0.275], 0.13, 0.02))] : []),
+      P('bust', 0.03, lock([0.12 * d, 0.76, -0.08], [0.17 * d, 0.67, -0.15], [0.19 * d, 0.57, -0.2], 0.09, 0.016)),
+      P('bust', 0.03, lock([0.04 * d, 0.76, -0.1], [0.05 * d, 0.66, -0.2], [0.055 * d, 0.55, -0.25], 0.09, 0.016)),
       P('hips', 0.04, lock([0.17 * d, 0.36, -0.10], [0.225 * d, 0.29, -0.13], [0.255 * d, 0.205, -0.15], 0.08, 0.016)),
       P('hips', 0.04, lock([0.08 * d, 0.35, -0.17], [0.11 * d, 0.27, -0.215], [0.125 * d, 0.18, -0.235], 0.08, 0.016)),
     ]) : []),
@@ -146,7 +146,7 @@ export function buildCat(partial: Partial<Shape>): Cat {
       P('cheek' + n, 0.11, ell(0.292 * d * w, 0.955, 0.105, 0.212 * ck, 0.182 * ck, 0.215 * ck), { blend: 0.14 }),
       // cheek fluff: soft little points at the side of the face
       ...(s.cheekTuft ? [
-        ...([[0.36, 0.985, 0.525, 0.925, 0.10], [0.31, 0.90, 0.462, 0.808, 0.10]] as const).map(([ax, ay, tx, ty, r]) => {
+        ...([[0.36, 0.975, 0.510, 0.915, 0.105], [0.30, 0.89, 0.430, 0.815, 0.105]] as const).map(([ax, ay, tx, ty, r]) => {
           const g = mix(1, ck, 0.5) * w, e = 1 + 0.22 * (s.cheekTuft - 1), X = ax * g, TX = mix(ax, tx, e) * g, TY = mix(ay, ty, e);
           return P('cheek' + n, 0.075, lock([X * d, ay, 0.0], [mix(X, TX, 0.6) * d, mix(ay, TY, 0.45), 0.005], [TX * d, TY, -0.045], r, 0.030), { blend: 0.12 });
         }),
@@ -197,7 +197,7 @@ export function buildCat(partial: Partial<Shape>): Cat {
     const local = (yy: number) => (x: number, y: number, z: number) => { loc(x, y, z, o); return max(full(x, y, z), (yy > 0 ? H * 0.42 - o[1] : o[1] - H * 0.62) * 0.9); };
     // a little fan of fluff growing up from the inner corner of the ear
     const wo = (X: number, Y: number, Z: number): V => { const x1 = X * d * S * cz - Y * S * sz, y = X * d * S * sz + Y * S * cz; return [bx + x1 * cy + Z * sy, by + y, bz - x1 * sy + Z * cy]; };
-    const tufts = ([[-0.085, 0.035, -0.082, 0.085, -0.052, 0.150, 0.034], [-0.045, 0.012, -0.030, 0.062, 0.002, 0.115, 0.034], [-0.002, -0.004, 0.020, 0.036, 0.050, 0.078, 0.030]] as const).map(([ax, ay, mx, my, tx, ty, r]) => lock(wo(ax, ay, 0.048), wo(mx, my, 0.066), wo(tx, ty, 0.064), r, 0.0085));
+    const tufts = ([[-0.088, 0.020, -0.088, 0.085, -0.066, 0.158, 0.040], [-0.050, 0.004, -0.042, 0.066, -0.016, 0.136, 0.042], [-0.008, -0.006, 0.008, 0.044, 0.034, 0.100, 0.038]] as const).map(([ax, ay, mx, my, tx, ty, r]) => lock(wo(ax, ay, 0.048), wo(mx, my, 0.066), wo(tx, ty, 0.058), r, 0.012));
     fluff.push((x, y, z) => min(tufts[0](x, y, z), tufts[1](x, y, z), tufts[2](x, y, z)));
     G(0.05, [d > 0 ? 0 : -0.75, 1.1, -0.35], [d > 0 ? 0.75 : 0, 1.95, 0.35], [
       { bone: BONE['ear' + n], k: 0.0001, f: full, blend: 0.1 },

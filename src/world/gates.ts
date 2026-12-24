@@ -60,9 +60,8 @@ export function buildGates(c: Ctx): Gates {
   const fx = lv.finishX + .8, fy = c.ground(fx) ?? 0, fw = 5.6; carpet(c, lv.finishX, 3.2); for (const q of [-1, 1]) { const px = fx + q * fw; post(c, c.g(px), px, fy - .02, zb, 5.5, .32); const h = c.g(px); h.cyl(.07, 1.7, 8, M(px, fy + 5.4, zb), { c: C.b2, r: .4 }); h.add(DOME, M(px, fy + 7.1, zb, 0, 0, 0, .13), { c: C.trim, glow: n ? 2 : 0 }); flag(h, px + .05, fy + 7, zb, 1.7, 1, { c: '#ffffff', r: .6, glow: n ? .3 : 0 }, true); }
   bannerBoard(c, fx, fy + 5.15, zb + .1, fw * 2 - .9, 1.95, 1); const f = c.g(fx); f.box(fw * 2 - .7, .5, .26, .08, M(fx, fy + 3.86, zb + .3), { c: '#ffffff', l: L.CHECKER, s: 2, r: .45, glow: n ? .3 : 0 });
   for (const q of [-1, 1]) { cannon(c, fx + q * (fw - 1.15), fy, zb + .15, q * -1); cannon(c, fx + q * (fw + 1.2), fy, zb + .05, q); bunting(c, f, [fx + q * fw, fy + 5.2, zb], [fx + q * (fw + 7), fy + 3, zb - .3], .8); const px = fx + q * (fw + 7), gy = c.ground(px) ?? fy; c.g(px).cyl(.08, 3.1, 8, M(px, gy, zb - .3), { c: C.b2, r: .5 }); c.g(px).add(DOME, M(px, gy + 3.1, zb - .3, 0, 0, 0, .13), { c: C.trim }); }
-  // podium steps with a golden fish trophy a little further on
-  const tx = lv.finishX + 13, ty = c.ground(tx) ?? 0, tg = c.g(tx); for (const [i, dx, h] of [[0, 0, .95], [1, -1.55, .65], [2, 1.55, .45]] as const) tg.box(1.5, h, .9, .1, M(tx + dx, ty + h / 2, zb - .1), { c: mixc([C.trim, '#c9d3e0', '#e09a5a'][i], '#5a3a50', .15), c2: [C.trim, '#eef3fb', '#f0b47a'][i], r: .4, glow: n ? .3 : 0 });
-  tg.lathe([[0, 0], [.34, .02], [.36, .1], [.12, .2], [.1, .42], [.3, .62], [.46, 1], [.5, 1.2], [.42, 1.2], [.36, .98], [.0, .7]], 18, M(tx, ty + .95, zb - .1), { c: '#f0960f', c2: '#ffdf55', r: .22, m: .5, glow: .3 }); for (const q of [-1, 1]) tg.add(torus(c, .22, .05), M(tx + q * .55, ty + 1.92, zb - .1), { c: '#ffc52e', r: .22, m: .5, glow: .3 });
-  c.busy.push([x - hw - .8, x + hw + .8], [fx - fw - 2, fx + fw + 2], [tx - 3, tx + 3]);
+  // the results podium (src/core/race.ts) stands here: keep props away
+  const tx = lv.finishX + 15;
+  c.busy.push([x - hw - .8, x + hw + .8], [fx - fw - 2, fx + fw + 2], [tx - 4, tx + 5]);
   return { lamps, setLight, update(dt) { if (off > 0) { off -= dt; if (off <= 0) setLight(-1); } }, dispose() { lg.dispose(); } };
 }

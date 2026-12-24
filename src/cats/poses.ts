@@ -77,7 +77,7 @@ function fall(p: P, c: Clock): void {
 /** Penguin slide: flat on the belly, chin on the ground, ears pinned back. */
 function slide(p: P, c: Clock): void {
   const j = sin(c.time * 34) * 0.008, w = sin(c.time * 13);
-  p.hipX = 1.50; p.y = -0.105 + j; p.flat = 1; p.z = -0.42; p.spX = 0.22; p.chX = 0.20; p.headX = -1.70; p.aLen = 0.3; p.headY = -0.66; p.headZ = 0.03 + w * 0.02; p.headS = 0.75;
+  p.hipX = 1.50; p.y = -0.075 + j; p.flat = 1; p.z = -0.42; p.spX = 0.22; p.chX = 0.20; p.headX = -1.70; p.aLen = 0.3; p.headY = -0.66; p.headZ = 0.03 + w * 0.02; p.headS = 0.70;
   arms(p, -2.45, 0.1, 0.15, -0.3); p.aLr += 0.35 + w * 0.08; p.aRr += 0.35 - w * 0.08;
   p.fLz = p.fRz = -0.66; p.fLy = 0.045 + w * 0.03; p.fRy = 0.045 - w * 0.03; p.fLp = 2.5; p.fRp = 2.5; p.fLx = p.fRx = 0.07;
   p.earX = -1.25; p.earZ = 0.35; p.tailX = -1.0; p.tailC = -0.33; p.tailW = 14; p.tailA = 0.17; p.tailV = 0.25; p.mouth = 0.42; p.smile = 1; p.wide = 0.7; p.happy = 0.0; p.face = 0.46; p.gx = 0.4; p.tilt = 0.06; p.pupil = 1.05;

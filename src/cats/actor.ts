@@ -144,9 +144,9 @@ export class Cat implements CatActor {
     // torso
     const B = this.bones, hips = B[BONE.hips], hp = BONES[0].p, cx = this.sLean.x;
     hips.position.set(hp[0] + o.x, hp[1] - KIT.hipDrop + o.y, hp[2] + o.z); hips.rotation.set(o.hipX, o.hipY, o.hipZ);
-    this.rot('spine', o.spX + cx * 0.4, o.spY, o.spZ); this.rot('chest', o.chX + cx * 0.4, o.chY, o.chZ); const br = 1 + o.breath; B[BONE.chest].scale.set(br, 1, br);
+    this.rot('spine', o.spX + cx * 0.4, o.spY, o.spZ); this.rot('chest', o.chX + cx * 0.4, o.chY, o.chZ); const br = 1 + o.breath; B[BONE.bust].scale.set(br * KIT.wide, KIT.bust, br);
     const belly = B[BONE.belly], bp = BONES[BONE.belly].p, sp = BONES[BONE.spine].p; belly.position.set(bp[0] - sp[0], bp[1] - sp[1] + this.sBelly.x * 0.05, bp[2] - sp[2] - o.flat * 0.09); { const bs = 1 + o.breath * 1.2; belly.scale.set(bs + o.flat * 0.08, bs, bs * (1 - 0.35 * o.flat)); }
-    const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.aim + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.75, 1.2), hw = KIT.head / sqrt(hs); head.scale.set(hw, hs * KIT.head, hw); }
+    const head = B[BONE.head]; head.rotation.set(o.headX + this.lookPitch * this.lookK - cx * 0.6, this.sHeadY.x + this.aim + this.lookYaw * this.lookK, o.headZ); { const v = this.sCheek.x * -0.06, hs = clamp(o.headS + v, 0.62, 1.2), hw = KIT.head / sqrt(hs); head.scale.set(hw, hs * KIT.head, hw); }
     this.rot('jaw', o.mouth * 0.42, 0, 0);
     for (let i = 0; i < 2; i++) { const cb = B[i ? BONE.cheekR : BONE.cheekL], r = BONES[i ? BONE.cheekR : BONE.cheekL].p, hd = BONES[BONE.head].p; cb.position.set(r[0] - hd[0], r[1] - hd[1] + this.sCheek.x * 0.055 + o.cheek * 0.02, r[2] - hd[2]); }
     // ears: back at speed, dragged by the wind, tips last
@@ -157,7 +157,7 @@ export class Cat implements CatActor {
     // the cowlick bobs, and tucks away under a hat
     { const hid = this.look!.hat, tuck = hid === 'none' || hid === 'shades' || hid === 'bow' || hid === 'headphones' || hid === 'flower' ? 1 : 0.12, t = B[BONE.tuft]; this.rot('tuft', this.sEar2.x * -0.5 + cx * -1.2, 0, this.sEar.x * 0.25); t.scale.set(tuck, tuck * (1 + clamp(this.sEar.x, -0.5, 0.5) * 0.3), tuck); t.position.y = BONES[BONE.tuft].p[1] - rest('head')[1] - (tuck < 1 ? 0.04 : 0); }
     // limbs
-this.arm(0, o.aLs, o.aLt, o.aLr, o.aLe, o.aLh); this.arm(1, o.aRs, -o.aRt, -o.aRr, o.aRe, o.aRh);
+    const ao = 0.08 + (COATS[this.look!.cat].armOut ?? 0); this.arm(0, o.aLs, o.aLt, o.aLr + ao, o.aLe, o.aLh); this.arm(1, o.aRs, -o.aRt, -o.aRr - ao, o.aRe, o.aRh);
     for (let i = 0; i < 4; i++) { const n = i < 2 ? (i ? 'foreR' : 'foreL') : i > 2 ? 'handR' : 'handL', r = BONES[BONE[n]], q = rest(r.parent!), e = 1.04 + o.aLen * 1.12; B[BONE[n]].position.set((r.p[0] - q[0]) * e, (r.p[1] - q[1]) * e, (r.p[2] - q[2]) * e); } // arms reach past the big head
     const fr = this.rise * cos(o.face); this.leg(this.legs[0], hips, o.fLx, o.fLy + o.fLz * fr, o.fLz, o.fLp - fr * 0.6); this.leg(this.legs[1], hips, -o.fRx, o.fRy + o.fRz * fr, o.fRz, o.fRp - fr * 0.6);
 

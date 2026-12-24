@@ -43,7 +43,10 @@ export class Mixer {
     this.mv.connect(lim); this.sfx.connect(this.sv).connect(lim); wet.connect(lim); lim.connect(lpost).connect(inS).connect(clip).connect(c.destination);
   }
   private panTo(n: AudioNode, pan: number, to: AudioNode): void { if (this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = pan; n.connect(p).connect(to); } else n.connect(to); }
-  setRoom(s: Sample): void { this.conv.buffer = s.buf; }
+  setRoom(s: Sample): void {                                         // a convolver insists on the context's own rate
+    const b = s.buf, r = this.ctx.sampleRate, o = b.sampleRate === r ? b : new AudioBuffer({ length: b.length, numberOfChannels: 2, sampleRate: r }); if (o !== b) for (let c = 0; c < 2; c++) o.copyToChannel(b.getChannelData(c), c);
+    this.conv.buffer = o;
+  }
   setEcho(sec: number): void { const t = this.ctx.currentTime; this.dl.delayTime.setTargetAtTime(Math.min(1.4, sec), t, 0.05); this.dr.delayTime.setTargetAtTime(Math.min(1.4, sec), t, 0.05); }
   setVolumes(m: number, s: number): void {
     const t = this.ctx.currentTime, c = (x: number) => Math.min(1, Math.max(0, x)) ** 1.6; this.vol = [c(m), c(s)];

@@ -15,8 +15,8 @@ describe('cats', () => {
       a.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { calls++; tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; } }); a.update(1 / 60, pose({}));
       expect(calls).toBeLessThanOrEqual(3); expect(tris).toBeLessThan(q === 'low' ? 8500 : 27000); a.dispose();
     }
-    for (const q of ['high', 'low'] as const) { const a = createCat({ cat: 'mochi', hat: 'none' }, { quality: q }); const s: string[] = [];
-    for (const h of HATS) { a.setLook({ cat: 'mochi', hat: h.id }); a.update(1 / 60, pose({})); a.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && !m.name) { const n = (m.geometry.attributes.position.count / 3) | 0; s.push(`${h.id} ${n}`); if (q === 'low') expect(n).toBeLessThan(2800); } }); } console.log(q, s.join(', ')); }
+    let low = 0; for (const q of ['high', 'low'] as const) { const a = createCat({ cat: 'mochi', hat: 'none' }, { quality: q }); const s: string[] = [];
+    for (const h of HATS) { a.setLook({ cat: 'mochi', hat: h.id }); a.update(1 / 60, pose({})); a.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && !m.name) { const n = (m.geometry.attributes.position.count / 3) | 0; s.push(`${h.id} ${n}`); if (q === 'low') low = Math.max(low, n); } }); } console.log(q, s.join(', ')); } expect(low).toBeLessThan(2800);
   });
   it('never pops: every joint moves smoothly through any change of mode', () => {
     const a = createCat({ cat: 'biscuit', hat: 'cap' }), P = new THREE.Vector3(), last = new Map<string, THREE.Vector3>(); let worst = 0, where = '';

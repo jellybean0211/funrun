@@ -24,6 +24,7 @@ export const BONES: BoneDef[] = [
   { name: 'head', parent: 'chest', p: [0, 0.79, 0.0] },
   { name: 'jaw', parent: 'head', p: [0, 0.945, 0.2] },
   { name: 'belly', parent: 'spine', p: [0, 0.42, 0.1] },
+  { name: 'bust', parent: 'chest', p: [0, 0.64, -0.01] }, // the flesh of the chest: squeezed on its own, so that head and arms keep their shape
   { name: 'tuft', parent: 'head', p: [0, 1.425, 0.05] },
   ...side(1, 'L'), ...side(-1, 'R'),
   ...TAIL.slice(0, 6).map((p, i): BoneDef => ({ name: 'tail' + i, parent: i ? 'tail' + (i - 1) : 'hips', p })),
@@ -39,4 +40,4 @@ export const NOSE_Y = 0.968;
 export const HEAD_C: [number, number, number] = [0, 1.1, 0];
 
 /** Kitten proportions, applied by the runtime skeleton on top of the baked mesh: a bigger head on a short, squat body. */
-export const KIT = { head: 1.14, hipDrop: 0.045, spine: 0.80, chest: 0.80, neck: 0.80, leg: 0.80, hand: 1.14, foot: 1.06, wide: 1.05 };
+export const KIT = { head: 1.17, hipDrop: 0.045, spine: 0.80, chest: 0.80, neck: 0.70, bust: 0.66, leg: 0.80, hand: 1.14, foot: 1.06, wide: 1.05 };

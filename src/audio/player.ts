@@ -13,7 +13,7 @@ export function songKeys(id: string, up = 0): string[] {
 }
 
 /** What the first `n` bars need: enough to start while the rest is still being rendered. */
-export function firstKeys(id: string, n = 8): string[] { const s = new Set<string>(); for (const b of compiled(id).bars.slice(0, n)) for (const e of b) s.add(zone(e.inst, e.m)); return [...s]; }
+export function firstKeys(id: string, n = 4): string[] { const s = new Set<string>(); for (const b of compiled(id).bars.slice(0, n)) for (const e of b) s.add(zone(e.inst, e.m)); return [...s]; }
 
 /** Plays one song with look-ahead: call pump() often; notes go out up to `horizon` seconds early. */
 export class Player {
@@ -42,7 +42,7 @@ export class Player {
     for (let guard = 0; guard < 4000; guard++) {
       const evs = this.c.bars[this.bar];
       if (this.ev >= evs.length) {
-        const end = this.t0 + 4 * this.beat; if (end > horizon) return; this.t0 = end; this.ev = 0; this.from = 0; this.bar++; if (this.bar >= this.c.bars.length) { if (this.c.loopBar < 0) { this.state = 'done'; this.endsAt = end + 1.5; return; } this.bar = this.c.loopBar; }
+        const end = this.t0 + 4 * this.beat; if (end > horizon) return; this.t0 = end; this.ev = 0; this.from = 0; this.bar++; if (this.bar >= this.c.bars.length) { if (this.c.loopBar < 0) { this.state = 'done'; this.endsAt = end + 0.4; return; } this.bar = this.c.loopBar; }
         this.latch(); continue;
       }
       const e = evs[this.ev], t = this.t0 + e.b * this.beat; if (t > horizon) return; this.ev++; if (e.b < this.from - 1e-6) continue;

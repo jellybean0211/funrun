@@ -197,7 +197,7 @@ async function boot(): Promise<void> {
   await Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('500 20px "Fredoka Variable"')]).catch(() => {});
   await preloadCats(); ui.setLoading(0.45, 'Brushing fur');
   await new Promise(r => setTimeout(r, 0));
-  makeRoom(); ui.setLoading(0.7, 'Winding up mice'); await new Promise(r => setTimeout(r, 0));
+  makeRoom(); document.getElementById('boot')?.remove(); ui.setLoading(0.7, 'Winding up mice'); await new Promise(r => setTimeout(r, 0));
   const u = ui as typeof ui & { setPortraits?(p: Partial<Record<CatId, string>>): void; setItemIcons?(p: Record<string, string>): void };
   u.setItemIcons?.(renderItemIcons(renderer, 192));
   const shots: Partial<Record<CatId, string>> = {};

@@ -10,11 +10,19 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2b1a3d;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 #ui{position:fixed;inset:0;overflow:hidden}
+#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#ffc928;color:#2b1a3d;font:800 28px system-ui,sans-serif}
+#boot i{width:54px;height:54px;border-radius:50%;border:8px solid #2b1a3d;border-right-color:#fff6e4;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Zoomies! game view"></canvas>
 <div id="ui"></div>
+<div id="boot"><i></i><span>Zoomies!</span></div>
+<script>
+// the game cannot start (no WebGL 2, script error): say so instead of spinning for ever
+{ const fail = () => { const b = document.getElementById('boot'); if (b) b.innerHTML = '<span style="font-size:18px;max-width:22em;text-align:center">Zoomies! could not start 3D graphics in this browser. Turn on hardware acceleration (WebGL 2) or try another browser.</span>'; };
+  addEventListener('error', fail); addEventListener('unhandledrejection', fail); }
+</script>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>
