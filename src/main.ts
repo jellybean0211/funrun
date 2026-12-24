@@ -54,7 +54,11 @@ function adapt(ms: number): void {
 
 // ── UI ──
 const ui = createUi(document.getElementById('ui')!, {
-  onLook(l) { profile.look = { ...l }; room?.setLook(l); saveProfile(profile); },
+  onLook(l) {
+    room?.setLook(l);
+    // a hat that is only being tried on is shown but not kept
+    if (profile.hats.includes(l.hat) || HATS.find(h => h.id === l.hat)?.price === 0) { profile.look = { ...l }; saveProfile(profile); }
+  },
   onStart(m, id) { mode = m; raceNo = 1; totals = [0, 0, 0, 0]; levelId = m === 'cup' ? LEVELS[0].id : id; pickRivals(); void startRace(); },
   onPause() { if (state === 'race' || state === 'intro') { paused = true; controls.enabled = false; controls.clear(); audio.duck(true); ui.show('pause'); } },
   onResume() { paused = false; controls.clear(); controls.enabled = true; audio.duck(false); ui.show('hud'); last = performance.now(); },

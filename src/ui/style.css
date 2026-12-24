@@ -265,7 +265,7 @@ button.card:active{transform:scale(.98)}
 .face{width:100%;height:100%}
 .h-tr{right:calc(1.6em + var(--sr));top:calc(1.2em + var(--st));display:flex;align-items:center;gap:1em}
 .timer{display:flex;align-items:baseline;contain:layout paint;font:400 2.3em/1 'Lilita One',sans-serif;color:#fff;background:rgba(43,26,61,.82);border-radius:.55em;padding:.32em .55em .36em}
-.timer span{text-align:center}.timer .d{width:.6em}.timer .p{width:.32em}
+.timer span{text-align:center}.timer .d{width:.64em}.timer .p{width:.32em}
 .pausebtn{position:relative;width:max(46px,3.8em);height:max(46px,3.8em);padding:.95em!important;color:var(--ink);background:var(--cream)!important;border:.26em solid var(--ink)!important;border-radius:1.2em;box-shadow:inset 0 -.28em 0 var(--cream2),0 .26em 0 var(--ink);transition:transform .2s var(--spring)}
 .pausebtn:active{transform:scale(.92)}
 
@@ -323,7 +323,7 @@ button.card:active{transform:scale(.98)}
 .stretch,.finband{display:flex;align-items:center;justify-content:center;gap:1.4em;background:linear-gradient(#ff8b74,#f9524b);border:solid var(--ink);border-width:.35em 0;margin:0 -10%;padding:.7em 0 1em;box-shadow:inset 0 -.4em 0 #cf2f45}
 .stretch{position:absolute;left:0;right:0;top:-4em;transform:skewX(-12deg)}.stretch .ol{font-size:3.6em}
 .stripes{flex:1;align-self:stretch;background:repeating-linear-gradient(118deg,transparent 0 1em,rgba(255,255,255,.35) 1em 2em)}
-.fin{width:100%;align-self:start;margin-top:8vh;display:grid;justify-items:center;gap:.7em}.finband{justify-self:stretch;transform:skewX(-12deg);background:linear-gradient(#ffe66d,#ffbd1f);box-shadow:inset 0 -.4em 0 #ea8b0c}.finband .ol{font-size:4.6em}
+.fin{width:100%;align-self:start;margin-top:calc(6em + var(--st));display:grid;justify-items:center;gap:.7em}.finband{justify-self:stretch;transform:skewX(-12deg);background:linear-gradient(#ffe66d,#ffbd1f);box-shadow:inset 0 -.4em 0 #ea8b0c}.finband .ol{font-size:4.6em}
 .finplace{display:inline-flex;align-items:flex-start}.finplace .num{font-size:9.5em}.finplace .ord{font-size:4.2em;margin:.1em 0 0 .1em}
 
 /* ───── portrait ───── */
@@ -383,7 +383,8 @@ button.card:active{transform:scale(.98)}
   .cards{gap:1.3em}.cinf strong{font-size:1.55em}.cblurb{font-size:11.5px}.cmeta{flex-wrap:nowrap}.paws span{width:1.15em;height:1.15em}
   .nameplate{width:13em;margin-left:-6.5em;bottom:calc(1.5em + var(--sb))}
   .rtime{font-size:12px}.rrin{gap:.6em;padding:0 .7em 0 .4em}.rname{font-size:1.45em}.rgain{min-width:0}.rtot{min-width:3.8em}.s-results .rtot b{font-size:1.7em}
-  .price{gap:0}.tilebtn.hat{height:5.8em}.tilebtn.hat{padding-left:.4em!important;padding-right:.4em!important}
+  .h-top{left:43%;width:36%;margin-left:-18%}.warn{top:34%}
+  .rname small{display:none}.price{gap:0}.tilebtn.hat{height:5.8em}.tilebtn.hat{padding-left:.4em!important;padding-right:.4em!important}
   .slot{width:8em;height:8em}.introt{font-size:3em}
 }
 @media (orientation:landscape) and (max-height:350px){

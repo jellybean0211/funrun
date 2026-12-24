@@ -187,7 +187,7 @@ export class Hud {
   private count(n: 0 | 1 | 2 | 3): void {
     this.msg.replaceChildren(); const e = el(`<div class="count c${n}">${ol(n ? n : 'GO!', '')}</div>`); this.msg.append(e);
     if (n) play(e, [{ transform: 'scale(2.6) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.88) rotate(3deg)', opacity: 1, offset: .28 }, { transform: 'scale(1)', opacity: 1, offset: .42 }, { transform: 'scale(1)', opacity: 1, offset: .78 }, { transform: 'scale(.5)', opacity: 0 }], 960, 'ease-out', 'forwards');
-    else play(e, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15) rotate(-3deg)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .5 }, { transform: 'scale(1.5)', opacity: 0 }], 500, 'ease-out', 'forwards').finished.then(() => e.remove(), () => {});
+    else play(e, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15) rotate(-3deg)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .5 }, { transform: 'scale(1.2)', opacity: 0 }], 500, 'ease-out', 'forwards').finished.then(() => e.remove(), () => {});
   }
   private toastT = new Map<HTMLElement, number>();
   /** At most two short messages (one on low screens). A repeat only stays longer; a new one pushes the oldest out at once. */

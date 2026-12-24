@@ -14,10 +14,11 @@ export function createRenderer(canvas: HTMLCanvasElement, quality: Quality): THR
 export const CAM = { fov: 30, dist: 19.5, height: 3.9, lead: 3.7, lookDown: 1.65, near: 1, far: 420 };
 export function placeCamera(c: THREE.PerspectiveCamera, x: number, y: number): void {
   c.fov = CAM.fov; c.near = CAM.near; c.far = CAM.far;
-  // narrow (portrait) screens pull back so that at least ~13 units of width stay visible
-  const need = 13 / (2 * Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) * c.aspect);
+  // narrow (portrait) screens pull back so that at least ~14.5 units of width stay visible
+  const need = 14.5 / (2 * Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) * c.aspect);
   const d = Math.max(CAM.dist, need);
-  c.position.set(x + CAM.lead, y + CAM.height, d);
-  c.lookAt(x + CAM.lead + 0.8, y + CAM.lookDown, 0);
+  const half = Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) * d * c.aspect, lead = Math.min(CAM.lead, half * 0.5 - 0.8); // the runner never sits left of a quarter of the picture
+  c.position.set(x + lead, y + CAM.height, d);
+  c.lookAt(x + lead + 0.8, y + CAM.lookDown, 0);
   c.updateProjectionMatrix();
 }
